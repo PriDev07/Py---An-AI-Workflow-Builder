@@ -39,6 +39,7 @@ import {
   Plus,
   Check,
   History,
+  PanelLeftOpen,
 } from "lucide-react";
 
 // Register Custom Nodes
@@ -113,6 +114,8 @@ export default function WorkflowBuilderPage() {
   const undoStack = useWorkflowStore((state) => state.undoStack);
   const redoStack = useWorkflowStore((state) => state.redoStack);
   const selectedNodeId = useWorkflowStore((state) => state.selectedNodeId);
+  const leftSidebarOpen = useWorkflowStore((state) => state.leftSidebarOpen);
+  const setLeftSidebarOpen = useWorkflowStore((state) => state.setLeftSidebarOpen);
 
   const setNodes = useWorkflowStore((state) => state.setNodes);
   const setEdges = useWorkflowStore((state) => state.setEdges);
@@ -293,7 +296,7 @@ export default function WorkflowBuilderPage() {
       {
         id: "request-inputs",
         type: "requestInputs",
-        position: { x: 50, y: 150 },
+        position: { x: 40, y: 800 },
         data: {
           label: "Request Inputs",
           fields: [
@@ -316,7 +319,7 @@ export default function WorkflowBuilderPage() {
       {
         id: "crop-image-1",
         type: "cropImage",
-        position: { x: 380, y: 50 },
+        position: { x: 520, y: 800 },
         data: {
           label: "Crop Image #1 (Tight Product)",
           x: 20,
@@ -328,7 +331,7 @@ export default function WorkflowBuilderPage() {
       {
         id: "crop-image-2",
         type: "cropImage",
-        position: { x: 380, y: 340 },
+        position: { x: 520, y: 1520 },
         data: {
           label: "Crop Image #2 (Wide Banner)",
           x: 0,
@@ -340,7 +343,7 @@ export default function WorkflowBuilderPage() {
       {
         id: "gemini-1",
         type: "gemini",
-        position: { x: 380, y: 640 },
+        position: { x: 520, y: 80 },
         data: {
           label: "Gemini #1 (Marketing Copy)",
           model: "gemini-2.5-flash",
@@ -351,7 +354,7 @@ export default function WorkflowBuilderPage() {
       {
         id: "gemini-2",
         type: "gemini",
-        position: { x: 740, y: 640 },
+        position: { x: 1000, y: 360 },
         data: {
           label: "Gemini #2 (Tweet Hook)",
           model: "gemini-2.5-flash",
@@ -362,7 +365,7 @@ export default function WorkflowBuilderPage() {
       {
         id: "gemini-3-final",
         type: "gemini",
-        position: { x: 1080, y: 340 },
+        position: { x: 1480, y: 750 },
         data: {
           label: "Gemini #3 (Final Post)",
           model: "gemini-2.5-flash",
@@ -373,7 +376,7 @@ export default function WorkflowBuilderPage() {
       {
         id: "response",
         type: "response",
-        position: { x: 1440, y: 340 },
+        position: { x: 1960, y: 1100 },
         data: {
           label: "Response",
           results: {},
@@ -740,7 +743,9 @@ export default function WorkflowBuilderPage() {
             
             updateRunStatus(mappedStatus, data.nodeResults || {});
             
-            if (data.status !== "RUNNING") {
+            const isFinished = ["SUCCESS", "COMPLETED", "FAILED", "CANCELLED", "CRASHED"].includes(data.status);
+            
+            if (isFinished) {
               if (pollInterval) clearInterval(pollInterval);
               fetchRunsHistory();
               setRunCredentials(null);
@@ -929,6 +934,7 @@ export default function WorkflowBuilderPage() {
             )}
           </button>
 
+
           <button
             onClick={() => setHistoryOpen(!historyOpen)}
             className={`p-1.5 rounded-lg border transition-all cursor-pointer hover:scale-105 active:scale-95
@@ -956,6 +962,16 @@ export default function WorkflowBuilderPage() {
 
         {/* React Flow Canvas Container */}
         <div className="flex-1 h-full relative bg-zinc-950">
+          {/* Floating properties sidebar open toggle */}
+          {!leftSidebarOpen && (
+            <button
+              onClick={() => setLeftSidebarOpen(true)}
+              className="absolute left-4 top-4 z-40 flex items-center justify-center p-2 bg-zinc-900/90 border border-zinc-800 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 shadow-2xl transition-all duration-150 active:scale-95 cursor-pointer"
+              title="Open properties panel"
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
+          )}
           {/* Save Status Indicator Pill */}
           {saveStatus !== "idle" && (
             <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 px-4 py-1.5 bg-zinc-900/90 border border-zinc-800 rounded-full shadow-2xl backdrop-blur-sm animate-in fade-in slide-in-from-top-2 duration-200">

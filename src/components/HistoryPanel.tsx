@@ -11,6 +11,7 @@ interface HistoryPanelProps {
 
 export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
   const historyRuns = useWorkflowStore((state) => state.historyRuns);
+  const nodes = useWorkflowStore((state) => state.nodes);
   const [expandedRunId, setExpandedRunId] = useState<string | null>(null);
 
   const toggleExpand = (runId: string) => {
@@ -175,14 +176,20 @@ export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
                               outputDisplay = JSON.stringify(res.outputs);
                             }
                           } else if (res.error) {
-                            outputDisplay = res.error;
+                            outputDisplay = typeof res.error === "object" && res.error !== null
+                              ? (res.error.message || JSON.stringify(res.error))
+                              : String(res.error);
                           }
+
+                          const getNodeLabel = (nId: string): string => {
+                            return nId;
+                          };
 
                           return (
                             <div key={nodeId} className="pl-3 border-l-2 border-zinc-800 space-y-1">
                               {/* Node header */}
                               <div className="flex items-center justify-between font-semibold">
-                                <span className="text-zinc-300">{nodeId.split("-")[0]} ({nodeId.slice(0, 6)})</span>
+                                <span className="text-zinc-300 text-xs font-semibold">{getNodeLabel(nodeId)}</span>
                                 <span className={`text-[10px] ${statusColor}`}>
                                   {statusIcon} {res.duration !== undefined ? `${res.duration.toFixed(1)}s` : ""}
                                 </span>

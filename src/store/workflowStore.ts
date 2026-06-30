@@ -104,6 +104,8 @@ interface WorkflowState {
 
   setNodes: (nodes: Node[]) => void;
   setEdges: (edges: Edge[]) => void;
+  leftSidebarOpen: boolean;
+  setLeftSidebarOpen: (open: boolean) => void;
   onNodesChange: (changes: NodeChange[]) => void;
   onEdgesChange: (changes: EdgeChange[]) => void;
   onConnect: (connection: Connection) => void;
@@ -170,6 +172,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   nodes: initialNodes,
   edges: initialEdges,
   selectedNodeId: null,
+  leftSidebarOpen: true,
   undoStack: [],
   redoStack: [],
 
@@ -191,13 +194,23 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
     const beforeNodes = get().nodes;
     const nextNodes = applyNodeChanges(changes, beforeNodes);
     
-    // Check if node selection changed
-    const selectionChange = changes.find((c) => c.type === "select");
-    const selectedNodeId = selectionChange
-      ? (selectionChange.selected ? selectionChange.id : null)
-      : get().selectedNodeId;
+    // Check if node selection changed with multiple concurrent changes support
+    const selectTrueChange = changes.find((c) => c.type === "select" && (c as any).selected);
+    const selectFalseChange = changes.find((c) => c.type === "select" && !(c as any).selected);
+    
+    let selectedNodeId = get().selectedNodeId;
+    let leftSidebarOpen = get().leftSidebarOpen;
 
-    set({ nodes: nextNodes, selectedNodeId });
+    if (selectTrueChange) {
+      selectedNodeId = (selectTrueChange as any).id;
+      leftSidebarOpen = true; // Auto-open when selecting a node
+    } else if (selectFalseChange) {
+      if ((selectFalseChange as any).id === selectedNodeId) {
+        selectedNodeId = null;
+      }
+    }
+
+    set({ nodes: nextNodes, selectedNodeId, leftSidebarOpen });
   },
 
   onEdgesChange: (changes) => {
@@ -296,7 +309,11 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
     });
   },
 
-  selectNode: (nodeId) => set({ selectedNodeId: nodeId }),
+  setLeftSidebarOpen: (open) => set({ leftSidebarOpen: open }),
+  selectNode: (nodeId) => set((state) => ({
+    selectedNodeId: nodeId,
+    leftSidebarOpen: nodeId ? true : state.leftSidebarOpen,
+  })),
 
   takeSnapshot: () => {
     const { nodes, edges, undoStack } = get();
@@ -382,10 +399,12 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
       return run;
     });
 
+    const isFinished = ["SUCCESS", "COMPLETED", "FAILED", "CANCELLED", "CRASHED"].includes(status);
+
     set({
       nodeStatuses: { ...get().nodeStatuses, ...statuses },
       nodeResults: { ...get().nodeResults, ...results },
-      isRunning: status === "RUNNING",
+      isRunning: !isFinished,
       historyRuns: updatedHistoryRuns,
     });
   },

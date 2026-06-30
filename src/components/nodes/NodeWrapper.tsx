@@ -91,11 +91,19 @@ export function NodeWrapper({
     resetNodeState(id);
   };
 
+  const getGlowColor = () => {
+    if (node?.type === "cropImage") return "59, 130, 246"; // blue
+    if (node?.type === "gemini") return "6, 182, 212"; // cyan
+    if (node?.type === "requestInputs") return "168, 85, 247"; // purple
+    if (node?.type === "response") return "16, 185, 129"; // emerald
+    return "168, 85, 247"; // default purple
+  };
+
   return (
     <div
+      style={isRunning ? { "--glow-color": getGlowColor() } as React.CSSProperties : undefined}
       className={`relative w-80 rounded-xl bg-zinc-900/90 border text-zinc-100 shadow-2xl backdrop-blur-md transition-all duration-200 hover:border-zinc-700 select-none
-        ${selected ? "border-purple-500 ring-1 ring-purple-500/30" : "border-zinc-800"}
-        ${isRunning ? "executing-node" : ""}
+        ${isRunning ? "executing-node" : selected ? "border-purple-500 ring-1 ring-purple-500/30" : "border-zinc-800"}
       `}
     >
       {/* Node Header */}

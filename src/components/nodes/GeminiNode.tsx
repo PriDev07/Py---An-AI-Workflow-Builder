@@ -84,7 +84,7 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
               left: "-28px",
               width: "8px",
               height: "8px",
-              background: "#3b82f6",
+              background: "#f97316",
               border: "2px solid #18181b",
             }}
           />
@@ -116,7 +116,7 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
               left: "-28px",
               width: "8px",
               height: "8px",
-              background: "#3b82f6",
+              background: "#f97316",
               border: "2px solid #18181b",
             }}
           />
@@ -139,7 +139,7 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
               left: "-28px",
               width: "8px",
               height: "8px",
-              background: "#a855f7",
+              background: "#3b82f6",
               border: "2px solid #18181b",
             }}
           />
@@ -156,7 +156,7 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
                 left: "-28px",
                 width: "8px",
                 height: "8px",
-                background: "#f59e0b",
+                background: "#a855f7",
                 border: "2px solid #18181b",
               }}
             />
@@ -171,7 +171,7 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
                 left: "-28px",
                 width: "8px",
                 height: "8px",
-                background: "#ef4444",
+                background: "#a855f7",
                 border: "2px solid #18181b",
               }}
             />
@@ -186,7 +186,7 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
                 left: "-28px",
                 width: "8px",
                 height: "8px",
-                background: "#10b981",
+                background: "#a855f7",
                 border: "2px solid #18181b",
               }}
             />
@@ -249,7 +249,7 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
 
         {/* Response handle on the right */}
         <div className="relative flex justify-end items-center py-1 border-t border-zinc-800/40">
-          <span className="text-[10px] text-cyan-400 font-semibold mr-1.5 flex items-center gap-1">
+          <span className="text-[10px] text-orange-400 font-semibold mr-1.5 flex items-center gap-1">
             <FileText className="h-3 w-3" />
             Response
           </span>
@@ -261,7 +261,7 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
               right: "-28px",
               width: "8px",
               height: "8px",
-              background: "#06b6d4",
+              background: "#f97316",
               border: "2px solid #18181b",
             }}
           />
@@ -271,7 +271,7 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
         {nodeResult?.outputs?.text && (
           <div className="mt-2 space-y-1">
             <span className="text-[10px] text-zinc-500 font-medium">Inline Result:</span>
-            <div className="max-h-24 overflow-y-auto rounded bg-zinc-950 border border-zinc-800 p-2 font-mono text-[10px] leading-relaxed text-zinc-300">
+            <div className="nowheel nodrag max-h-24 overflow-y-auto rounded bg-zinc-950 border border-zinc-800 p-2 font-mono text-[10px] leading-relaxed text-zinc-300 select-all">
               {nodeResult.outputs.text}
             </div>
           </div>

@@ -30,12 +30,12 @@ body {
 /* Custom Node Pulsating Glow */
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
-    border-color: rgba(168, 85, 247, 0.4);
+    box-shadow: 0 0 12px rgba(var(--glow-color, 168, 85, 247), 0.3) !important;
+    border-color: rgba(var(--glow-color, 168, 85, 247), 0.5) !important;
   }
   50% {
-    box-shadow: 0 0 28px rgba(168, 85, 247, 0.8), 0 0 10px rgba(168, 85, 247, 0.4);
-    border-color: rgba(168, 85, 247, 1);
+    box-shadow: 0 0 32px rgba(var(--glow-color, 168, 85, 247), 0.9), 0 0 12px rgba(var(--glow-color, 168, 85, 247), 0.5) !important;
+    border-color: rgba(var(--glow-color, 168, 85, 247), 1) !important;
   }
 }
 

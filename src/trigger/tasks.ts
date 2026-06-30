@@ -521,6 +521,18 @@ export const runWorkflow = task({
       console.error(`Workflow run crashed:`, err);
       const duration = (Date.now() - startTime) / 1000;
 
+      // Clean up any remaining running nodes by resetting them to IDLE so they don't show loaders or red failure icons on the frontend
+      Object.keys(nodeStatuses).forEach((nodeId) => {
+        if (nodeStatuses[nodeId] === "RUNNING") {
+          nodeStatuses[nodeId] = "IDLE";
+          nodeResults[nodeId] = {
+            ...nodeResults[nodeId],
+            status: "IDLE",
+            error: { message: "Execution cancelled due to upstream node failure." },
+          };
+        }
+      });
+
       await prisma.workflowRun.update({
         where: { id: runId },
         data: {

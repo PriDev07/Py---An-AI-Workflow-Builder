@@ -226,7 +226,7 @@ export function RequestInputsNode({ id, selected }: { id: string; selected?: boo
                 right: "-12px",
                 width: "8px",
                 height: "8px",
-                background: "#a855f7",
+                background: field.type === "image_field" ? "#3b82f6" : "#f97316",
                 border: "2px solid #18181b",
               }}
               title={`Output: ${field.name}`}

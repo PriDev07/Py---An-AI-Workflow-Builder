@@ -51,7 +51,7 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
               left: "-28px",
               width: "8px",
               height: "8px",
-              background: "#a855f7",
+              background: "#3b82f6",
               border: "2px solid #18181b",
             }}
           />
@@ -81,7 +81,7 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
               left: "-28px",
               width: "8px",
               height: "8px",
-              background: "#3b82f6",
+              background: "#10b981",
               border: "2px solid #18181b",
             }}
           />
@@ -110,7 +110,7 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
               left: "-28px",
               width: "8px",
               height: "8px",
-              background: "#3b82f6",
+              background: "#10b981",
               border: "2px solid #18181b",
             }}
           />
@@ -139,7 +139,7 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
               left: "-28px",
               width: "8px",
               height: "8px",
-              background: "#3b82f6",
+              background: "#10b981",
               border: "2px solid #18181b",
             }}
           />
@@ -168,7 +168,7 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
               left: "-28px",
               width: "8px",
               height: "8px",
-              background: "#3b82f6",
+              background: "#10b981",
               border: "2px solid #18181b",
             }}
           />
@@ -185,7 +185,7 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
               right: "-28px",
               width: "8px",
               height: "8px",
-              background: "#a855f7",
+              background: "#3b82f6",
               border: "2px solid #18181b",
             }}
           />

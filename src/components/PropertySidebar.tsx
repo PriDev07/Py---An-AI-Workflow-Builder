@@ -7,19 +7,42 @@ import { PanelLeftClose, Settings2, ShieldCheck, Database, Sliders } from "lucid
 export function PropertySidebar() {
   const selectedNodeId = useWorkflowStore((state) => state.selectedNodeId);
   const nodes = useWorkflowStore((state) => state.nodes);
-  const selectNode = useWorkflowStore((state) => state.selectNode);
   const updateNodeData = useWorkflowStore((state) => state.updateNodeData);
+  const leftSidebarOpen = useWorkflowStore((state) => state.leftSidebarOpen);
+  const setLeftSidebarOpen = useWorkflowStore((state) => state.setLeftSidebarOpen);
 
   const selectedNode = nodes.find((n) => n.id === selectedNodeId);
 
+  if (!leftSidebarOpen) {
+    return null;
+  }
+
   if (!selectedNode) {
     return (
-      <div className="w-80 border-r border-zinc-800 bg-zinc-900/40 backdrop-blur-md p-4 flex flex-col justify-center items-center text-center select-none">
-        <Settings2 className="h-8 w-8 text-zinc-700 mb-2 stroke-[1.5]" />
-        <span className="text-xs font-semibold text-zinc-500">Property Inspector</span>
-        <p className="text-[10px] text-zinc-600 mt-1 max-w-[200px]">
-          Select a node on the canvas to inspect its variables and properties.
-        </p>
+      <div className="w-80 border-r border-zinc-800 bg-zinc-900/40 backdrop-blur-md flex flex-col select-none">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5 bg-zinc-950/20">
+          <div className="flex items-center gap-2">
+            <Settings2 className="h-4 w-4 text-purple-400" />
+            <span className="font-semibold text-xs tracking-wider uppercase text-zinc-300">
+              Node Properties
+            </span>
+          </div>
+          <button
+            onClick={() => setLeftSidebarOpen(false)}
+            className="rounded p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200 transition-colors"
+            title="Close panel"
+          >
+            <PanelLeftClose className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="flex-1 flex flex-col justify-center items-center text-center p-4">
+          <Settings2 className="h-8 w-8 text-zinc-700 mb-2 stroke-[1.5]" />
+          <span className="text-xs font-semibold text-zinc-500">Property Inspector</span>
+          <p className="text-[10px] text-zinc-600 mt-1 max-w-[200px] leading-relaxed">
+            Select a node on the canvas to inspect its variables and properties.
+          </p>
+        </div>
       </div>
     );
   }
@@ -48,7 +71,7 @@ export function PropertySidebar() {
           </span>
         </div>
         <button
-          onClick={() => selectNode(null)}
+          onClick={() => setLeftSidebarOpen(false)}
           className="rounded p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200 transition-colors"
           title="Close panel"
         >
