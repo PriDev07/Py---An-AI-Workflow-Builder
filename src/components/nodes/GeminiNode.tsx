@@ -17,7 +17,7 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
   if (!node) return null;
 
   const data = node.data;
-  const model = typeof data.model === "string" ? data.model : "gemini-3.1-pro-preview";
+  const model = typeof data.model === "string" ? data.model : "gemini-2.5-flash";
   const prompt = typeof data.prompt === "string" ? data.prompt : "";
   const systemPrompt = typeof data.systemPrompt === "string" ? data.systemPrompt : "";
   const temp = typeof data.temperature === "number" ? data.temperature : 0.7;
@@ -51,8 +51,8 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
             onChange={(e) => handleUpdate("model", e.target.value)}
             className="w-full bg-zinc-950 border border-zinc-800 rounded px-2 py-1.5 text-zinc-300 focus:outline-none focus:border-zinc-700"
           >
-            <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro Preview (Default)</option>
-            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Default)</option>
+            <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro Preview</option>
             <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
             <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
           </select>

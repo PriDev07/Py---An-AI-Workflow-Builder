@@ -190,7 +190,7 @@ export const executeGemini = task({
     imageUrls?: string[];
     model?: string;
   }) => {
-    const { prompt, systemPrompt, imageUrls, model = "gemini-3.1-pro-preview" } = payload;
+    const { prompt, systemPrompt, imageUrls, model = "gemini-2.5-flash" } = payload;
     console.log(`Starting Gemini task (model: ${model})`);
 
     const apiKey = process.env.GEMINI_API_KEY;
@@ -425,7 +425,7 @@ export const runWorkflow = task({
               prompt,
               systemPrompt,
               imageUrls,
-              model: node.data.model || "gemini-3.1-pro-preview",
+              model: node.data.model || "gemini-2.5-flash",
             });
 
             if (geminiRun.status !== "COMPLETED") {

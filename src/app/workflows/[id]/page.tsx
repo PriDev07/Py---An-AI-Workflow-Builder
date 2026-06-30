@@ -272,7 +272,7 @@ export default function WorkflowBuilderPage() {
         position: { x: 380, y: 640 },
         data: {
           label: "Gemini #1 (Marketing Copy)",
-          model: "gemini-3.1-pro-preview",
+          model: "gemini-2.5-flash",
           prompt: "",
           systemPrompt: "You are a marketing copywriter. Write a one-paragraph product description.",
         },
@@ -283,7 +283,7 @@ export default function WorkflowBuilderPage() {
         position: { x: 740, y: 640 },
         data: {
           label: "Gemini #2 (Tweet Hook)",
-          model: "gemini-3.1-pro-preview",
+          model: "gemini-2.5-flash",
           prompt: "",
           systemPrompt: "Condense the following product description into a tweet-length hook (under 240 characters).",
         },
@@ -294,7 +294,7 @@ export default function WorkflowBuilderPage() {
         position: { x: 1080, y: 340 },
         data: {
           label: "Gemini #3 (Final Post)",
-          model: "gemini-3.1-pro-preview",
+          model: "gemini-2.5-flash",
           prompt: "",
           systemPrompt: "You are a social media manager. Combine the tweet hook and the two product crops into a final marketing post.",
         },

@@ -240,7 +240,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
             }
           : {
               label: "Gemini 3.1 Pro",
-              model: "gemini-3.1-pro-preview",
+              model: "gemini-2.5-flash",
               prompt: "",
               systemPrompt: "",
               temperature: 0.7,
