@@ -70,6 +70,13 @@ export default function DashboardPage() {
   useEffect(() => {
     if (isLoaded && user) {
       fetchWorkflows();
+
+      // Poll workflows and their run statuses every 5 seconds to keep dashboard badges updated
+      const pollInterval = setInterval(() => {
+        fetchWorkflows();
+      }, 5000);
+
+      return () => clearInterval(pollInterval);
     }
   }, [isLoaded, user]);
 

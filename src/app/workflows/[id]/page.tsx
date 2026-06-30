@@ -158,6 +158,27 @@ export default function WorkflowBuilderPage() {
         if (data.edges) {
           setEdges(data.edges);
         }
+
+        // Fetch most recent run to populate canvas statuses
+        const runRes = await fetch(`/api/runs?workflowId=${id}`);
+        if (runRes.ok) {
+          const runs = await runRes.json();
+          if (runs && runs.length > 0) {
+            const lastRun = runs[0]; // ordered by startedAt desc
+            console.log("Loading node results from most recent run:", lastRun);
+            updateRunStatus(lastRun.status, lastRun.nodeResults || {});
+            
+            // If the last run is still running, restore credentials to hook realtime sync or fallback polling
+            if (lastRun.status === "RUNNING") {
+              setRunCredentials({
+                runId: lastRun.id,
+                triggerRunId: lastRun.triggerRunId || "",
+                publicAccessToken: "", // forces fallback database polling safely
+              });
+            }
+          }
+        }
+
         setHasLoaded(true);
         setSaveStatus("saved");
       } catch (e) {
@@ -167,7 +188,7 @@ export default function WorkflowBuilderPage() {
     }
     
     loadWorkflow();
-  }, [id, setNodes, setEdges, router]);
+  }, [id, setNodes, setEdges, router, updateRunStatus]);
 
   // Debounced Autosave Effect
   useEffect(() => {
