@@ -21,6 +21,7 @@ import { RequestInputsNode } from "@/components/nodes/RequestInputsNode";
 import { CropImageNode } from "@/components/nodes/CropImageNode";
 import { GeminiNode } from "@/components/nodes/GeminiNode";
 import { ResponseNode } from "@/components/nodes/ResponseNode";
+import CustomEdge from "@/components/CustomEdge";
 
 import { useRealtimeRun } from "@trigger.dev/react-hooks";
 import { UserButton } from "@clerk/nextjs";
@@ -44,6 +45,11 @@ const nodeTypes = {
   cropImage: CropImageNode,
   gemini: GeminiNode,
   response: ResponseNode,
+};
+
+// Register Custom Edges
+const edgeTypes = {
+  default: CustomEdge,
 };
 
 // -------------------------------------------------------------
@@ -812,6 +818,7 @@ export default function WorkflowBuilderPage() {
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
             fitView
             proOptions={{ hideAttribution: true }}
             className="w-full h-full"
