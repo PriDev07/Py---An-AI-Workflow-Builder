@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String     @id @default(uuid())
+  clerkId   String     @unique
+  email     String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  workflows Workflow[]
+}
+
+model Workflow {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  nodes     Json // Array of React Flow nodes
+  edges     Json // Array of React Flow edges
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  runs      WorkflowRun[]
+}
+
+model WorkflowRun {
+  id           String    @id @default(uuid())
+  workflowId   String
+  workflow     Workflow  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  status       String // SUCCESS, FAILED, PARTIAL, RUNNING
+  scope        String // FULL, PARTIAL, SINGLE
+  startedAt    DateTime  @default(now())
+  duration     Float? // in seconds
+  nodeResults  Json // JSON mapping nodeId to results { status, inputs, outputs, duration, error }
+  triggerRunId String? // Trigger.dev run ID
+  createdAt    DateTime  @default(now())
+}
