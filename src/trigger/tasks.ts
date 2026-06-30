@@ -1,17 +1,26 @@
 import { task, metadata, tasks, runs } from "@trigger.dev/sdk/v3";
 import { prisma } from "../lib/prisma";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import ffmpegInstaller from "@ffmpeg-installer/ffmpeg";
-import ffprobeInstaller from "@ffprobe-installer/ffprobe";
 import ffmpeg from "fluent-ffmpeg";
 import sizeOf from "image-size";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 
-// Configure FFmpeg static paths
-ffmpeg.setFfmpegPath(ffmpegInstaller.path);
-ffmpeg.setFfprobePath(ffprobeInstaller.path);
+// Configure FFmpeg static paths, fallback to system PATH if installer path resolves fail
+try {
+  const ffmpegInstaller = require("@ffmpeg-installer/ffmpeg");
+  ffmpeg.setFfmpegPath(ffmpegInstaller.path);
+} catch (e) {
+  console.warn("Failed to set FFmpeg installer path, falling back to system ffmpeg binary:", e);
+}
+
+try {
+  const ffprobeInstaller = require("@ffprobe-installer/ffprobe");
+  ffmpeg.setFfprobePath(ffprobeInstaller.path);
+} catch (e) {
+  console.warn("Failed to set FFprobe installer path, falling back to system ffprobe binary:", e);
+}
 
 interface Node {
   id: string;

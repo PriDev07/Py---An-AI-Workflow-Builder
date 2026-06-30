@@ -33,8 +33,9 @@ function getPrismaClient(): PrismaClient {
     }
   } else {
     console.warn("Lazy-loading PrismaClient: DATABASE_URL is empty! Using fallback placeholder.");
+    const dummyPool = new Pool({ connectionString: "postgresql://placeholder-during-build:5432/db" });
     prismaInstance = new PrismaClient({
-      accelerateUrl: "prisma://placeholder-during-build",
+      adapter: new PrismaPg(dummyPool),
     });
   }
 
