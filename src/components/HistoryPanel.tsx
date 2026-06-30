@@ -6,9 +6,10 @@ import { History, Play, CheckCircle2, XCircle, AlertTriangle, ChevronRight, Chev
 
 interface HistoryPanelProps {
   workflowId: string;
+  onClose?: () => void;
 }
 
-export function HistoryPanel({ workflowId }: HistoryPanelProps) {
+export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
   const historyRuns = useWorkflowStore((state) => state.historyRuns);
   const [expandedRunId, setExpandedRunId] = useState<string | null>(null);
 
@@ -58,16 +59,25 @@ export function HistoryPanel({ workflowId }: HistoryPanelProps) {
   return (
     <div className="w-96 border-l border-zinc-800 bg-zinc-900/80 backdrop-blur-md flex flex-col select-none">
       {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5 bg-zinc-950/20">
+      <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3 bg-zinc-950/20">
         <div className="flex items-center gap-2">
           <History className="h-4 w-4 text-purple-400" />
-          <span className="font-semibold text-xs tracking-wider uppercase text-zinc-300">
-            Run History
+          <span className="font-semibold text-sm tracking-wide text-zinc-200">
+            Execution History
           </span>
         </div>
-        <span className="text-[10px] font-mono text-zinc-500 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-850">
-          {historyRuns.length} runs
-        </span>
+        {onClose ? (
+          <button
+            onClick={onClose}
+            className="px-3 py-1 font-semibold text-xs text-zinc-300 hover:text-zinc-100 bg-zinc-850 hover:bg-zinc-800 border border-zinc-800 rounded-lg cursor-pointer transition-all hover:scale-105 active:scale-95"
+          >
+            Close
+          </button>
+        ) : (
+          <span className="text-[10px] font-mono text-zinc-500 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-850">
+            {historyRuns.length} runs
+          </span>
+        )}
       </div>
 
       {/* History List */}

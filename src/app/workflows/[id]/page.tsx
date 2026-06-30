@@ -37,6 +37,8 @@ import {
   Loader2,
   Trash2,
   Plus,
+  Check,
+  History,
 } from "lucide-react";
 
 // Register Custom Nodes
@@ -124,11 +126,15 @@ export default function WorkflowBuilderPage() {
   const updateRunStatus = useWorkflowStore((state) => state.updateRunStatus);
   const clearRunState = useWorkflowStore((state) => state.clearRunState);
   const setHistoryRuns = useWorkflowStore((state) => state.setHistoryRuns);
+  const setRunSingleNodeCallback = useWorkflowStore((state) => state.setRunSingleNodeCallback);
 
   // Local Page State
   const [workflowName, setWorkflowName] = useState("Loading...");
   const [isEditingName, setIsEditingName] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "idle">("idle");
+  const [historyOpen, setHistoryOpen] = useState(true);
 
   // Trigger.dev Realtime credentials
   const [runCredentials, setRunCredentials] = useState<{
@@ -152,6 +158,8 @@ export default function WorkflowBuilderPage() {
         if (data.edges) {
           setEdges(data.edges);
         }
+        setHasLoaded(true);
+        setSaveStatus("saved");
       } catch (e) {
         console.error("Load error:", e);
         router.push("/");
@@ -160,6 +168,42 @@ export default function WorkflowBuilderPage() {
     
     loadWorkflow();
   }, [id, setNodes, setEdges, router]);
+
+  // Debounced Autosave Effect
+  useEffect(() => {
+    if (!hasLoaded) return;
+
+    setSaveStatus("saving");
+
+    const delayDebounce = setTimeout(async () => {
+      try {
+        await fetch(`/api/workflows/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: workflowName,
+            nodes,
+            edges,
+          }),
+        });
+        setSaveStatus("saved");
+      } catch (e) {
+        console.error("Auto-save error:", e);
+      }
+    }, 1000);
+
+    return () => clearTimeout(delayDebounce);
+  }, [nodes, edges, workflowName, id, hasLoaded]);
+
+  // Hide Saved status pill after a short delay
+  useEffect(() => {
+    if (saveStatus === "saved") {
+      const timeout = setTimeout(() => {
+        setSaveStatus("idle");
+      }, 2000); // Hide after 2 seconds
+      return () => clearTimeout(timeout);
+    }
+  }, [saveStatus]);
 
   // Load Workflow Runs History
   const fetchRunsHistory = React.useCallback(async () => {
@@ -525,12 +569,77 @@ export default function WorkflowBuilderPage() {
 
       // Update store run details
       startRun(data.runId, scope);
+      fetchRunsHistory();
     } catch (e: any) {
       console.error(`Failed to trigger ${scope} run:`, e);
       clearRunState();
       alert("Failed to start selected node execution: " + (e.message || String(e)));
     }
   };
+
+  // Start workflow run for a single node (SINGLE execution)
+  const runSingleNode = async (nodeId: string) => {
+    if (isRunning) return;
+    const targetNodeIds = [nodeId];
+    const scope = "SINGLE";
+
+    // 1. Save current state first
+    await saveWorkflowState(nodes, edges);
+
+    // 2. Fetch inputs from the requestInputs node
+    const inputNode = nodes.find((n) => n.id === "request-inputs");
+    const fields = (inputNode?.data?.fields as any[]) || [];
+    const payloadInputs: Record<string, string> = {};
+    fields.forEach((field: any) => {
+      payloadInputs[field.id] = field.value || "";
+    });
+
+    // 3. Mark state as executing in store
+    startRun("", scope);
+
+    try {
+      console.log(`Triggering SINGLE run execution API for node:`, nodeId);
+      const res = await fetch("/api/runs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          workflowId: id,
+          scope,
+          inputs: payloadInputs,
+          targetNodeIds,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error(await res.text());
+      }
+
+      const data = await res.json();
+      console.log(`Trigger.dev SINGLE run spawned:`, data);
+
+      // Save credentials for realtime subscription component
+      setRunCredentials({
+        runId: data.runId,
+        triggerRunId: data.triggerRunId,
+        publicAccessToken: data.publicAccessToken,
+      });
+
+      // Update store run details
+      startRun(data.runId, scope);
+      fetchRunsHistory();
+    } catch (e: any) {
+      console.error(`Failed to trigger SINGLE run:`, e);
+      clearRunState();
+      alert("Failed to start node execution: " + (e.message || String(e)));
+    }
+  };
+
+  useEffect(() => {
+    setRunSingleNodeCallback(runSingleNode);
+    return () => {
+      setRunSingleNodeCallback(null);
+    };
+  }, [nodes, edges, id, isRunning, setRunSingleNodeCallback]);
 
   // Start workflow run (Full Workflow execution)
   const handleRunWorkflow = async () => {
@@ -578,6 +687,7 @@ export default function WorkflowBuilderPage() {
 
       // Update store run details
       startRun(data.runId, "FULL");
+      fetchRunsHistory();
     } catch (e: any) {
       console.error("Trigger run failed:", e);
       alert(`Execution failed: ${e.message || String(e)}`);
@@ -798,6 +908,20 @@ export default function WorkflowBuilderPage() {
             )}
           </button>
 
+          <button
+            onClick={() => setHistoryOpen(!historyOpen)}
+            className={`p-1.5 rounded-lg border transition-all cursor-pointer hover:scale-105 active:scale-95
+              ${
+                historyOpen
+                  ? "bg-zinc-850 border-zinc-700 text-purple-400"
+                  : "bg-zinc-950/40 border-zinc-800 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+              }
+            `}
+            title="Toggle execution history"
+          >
+            <History className="h-4 w-4" />
+          </button>
+
           <span className="text-zinc-850">|</span>
 
           <UserButton />
@@ -811,6 +935,23 @@ export default function WorkflowBuilderPage() {
 
         {/* React Flow Canvas Container */}
         <div className="flex-1 h-full relative bg-zinc-950">
+          {/* Save Status Indicator Pill */}
+          {saveStatus !== "idle" && (
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 px-4 py-1.5 bg-zinc-900/90 border border-zinc-800 rounded-full shadow-2xl backdrop-blur-sm animate-in fade-in slide-in-from-top-2 duration-200">
+              {saveStatus === "saving" ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-purple-400" />
+                  <span className="text-xs font-semibold text-zinc-400">Saving...</span>
+                </>
+              ) : (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-500 font-bold animate-in zoom-in-50 duration-200" />
+                  <span className="text-xs font-semibold text-emerald-500">Saved</span>
+                </>
+              )}
+            </div>
+          )}
+
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -819,6 +960,8 @@ export default function WorkflowBuilderPage() {
             onConnect={onConnect}
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
+            minZoom={0.05}
+            maxZoom={4}
             fitView
             proOptions={{ hideAttribution: true }}
             className="w-full h-full"
@@ -855,7 +998,9 @@ export default function WorkflowBuilderPage() {
         </div>
 
         {/* Right History Panel */}
-        <HistoryPanel workflowId={id} />
+        {historyOpen && (
+          <HistoryPanel workflowId={id} onClose={() => setHistoryOpen(false)} />
+        )}
       </div>
     </div>
   );

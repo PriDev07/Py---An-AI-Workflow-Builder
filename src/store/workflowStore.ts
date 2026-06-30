@@ -98,6 +98,10 @@ interface WorkflowState {
   // History panel trigger
   historyRuns: any[];
 
+  // Single-node run callback
+  runSingleNodeCallback: ((nodeId: string) => Promise<void>) | null;
+  setRunSingleNodeCallback: (cb: ((nodeId: string) => Promise<void>) | null) => void;
+
   setNodes: (nodes: Node[]) => void;
   setEdges: (edges: Edge[]) => void;
   onNodesChange: (changes: NodeChange[]) => void;
@@ -106,6 +110,9 @@ interface WorkflowState {
   
   addNode: (type: "cropImage" | "gemini") => void;
   deleteNode: (nodeId: string) => void;
+  duplicateNode: (nodeId: string, withEdges: boolean) => void;
+  toggleLockNode: (nodeId: string) => void;
+  resetNodeState: (nodeId: string) => void;
   updateNodeData: (nodeId: string, data: any) => void;
   selectNode: (nodeId: string | null) => void;
   
@@ -172,6 +179,9 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   nodeResults: {},
   historyRuns: [],
 
+  runSingleNodeCallback: null,
+  setRunSingleNodeCallback: (cb) => set({ runSingleNodeCallback: cb }),
+
   setNodes: (nodes) => set({ nodes }),
   setEdges: (edges) => set({ edges }),
 
@@ -207,7 +217,6 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
       ...connection,
       id: `e-${connection.source}-${connection.target}-${connection.sourceHandle}-${connection.targetHandle}`,
       animated: true,
-      style: { stroke: "#a855f7", strokeWidth: 2 }, // Purple animated edge
     } as Edge;
 
     set({
@@ -360,10 +369,24 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
       results[nodeId] = res;
     });
 
+    // Update matching active run in historyRuns list in real time
+    const { activeRunId, historyRuns } = get();
+    const updatedHistoryRuns = historyRuns.map((run) => {
+      if (run.id === activeRunId) {
+        return {
+          ...run,
+          status,
+          nodeResults: { ...run.nodeResults, ...results },
+        };
+      }
+      return run;
+    });
+
     set({
       nodeStatuses: { ...get().nodeStatuses, ...statuses },
       nodeResults: { ...get().nodeResults, ...results },
       isRunning: status === "RUNNING",
+      historyRuns: updatedHistoryRuns,
     });
   },
 
@@ -373,6 +396,87 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
       activeRunId: null,
       nodeStatuses: {},
       nodeResults: {},
+    });
+  },
+
+  duplicateNode: (nodeId, withEdges) => {
+    get().takeSnapshot();
+    const { nodes, edges } = get();
+    const nodeToDuplicate = nodes.find((n) => n.id === nodeId);
+    if (!nodeToDuplicate) return;
+
+    const newId = `${nodeToDuplicate.type}-${Date.now()}`;
+    const duplicatedNode: Node = {
+      ...nodeToDuplicate,
+      id: newId,
+      position: {
+        x: nodeToDuplicate.position.x + 40,
+        y: nodeToDuplicate.position.y + 40,
+      },
+      selected: false,
+      // reset dragging & deleting to default true on new duplication
+      draggable: true,
+      deletable: true,
+    };
+
+    let newEdges = [...edges];
+    if (withEdges) {
+      const edgesToDuplicate = edges.filter(
+        (e) => e.source === nodeId || e.target === nodeId
+      );
+
+      const duplicatedEdges = edgesToDuplicate.map((edge) => {
+        const isSource = edge.source === nodeId;
+        const sourceId = isSource ? newId : edge.source;
+        const targetId = isSource ? edge.target : newId;
+        const edgeId = `e-${sourceId}-${targetId}-${edge.sourceHandle}-${edge.targetHandle}-${Date.now()}`;
+        return {
+          ...edge,
+          id: edgeId,
+          source: sourceId,
+          target: targetId,
+        };
+      });
+      newEdges = [...newEdges, ...duplicatedEdges];
+    }
+
+    set({
+      nodes: [...nodes, duplicatedNode],
+      edges: newEdges,
+      redoStack: [],
+    });
+  },
+
+  toggleLockNode: (nodeId) => {
+    get().takeSnapshot();
+    const { nodes } = get();
+    set({
+      nodes: nodes.map((n) => {
+        if (n.id === nodeId) {
+          const isLocked = n.draggable === false;
+          return {
+            ...n,
+            draggable: isLocked ? true : false,
+            deletable: isLocked ? true : false,
+          };
+        }
+        return n;
+      }),
+      redoStack: [],
+    });
+  },
+ 
+  resetNodeState: (nodeId) => {
+    get().takeSnapshot();
+    const { nodeStatuses, nodeResults } = get();
+    const nextStatuses = { ...nodeStatuses };
+    const nextResults = { ...nodeResults };
+    delete nextStatuses[nodeId];
+    delete nextResults[nodeId];
+    set({
+      nodeStatuses: nextStatuses,
+      nodeResults: nextResults,
+      redoStack: [],
     });
   },
 

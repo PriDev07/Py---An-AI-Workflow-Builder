@@ -66,7 +66,12 @@ export const executeCropImage = task({
     if (!fs.existsSync(tempDir)) {
       fs.mkdirSync(tempDir);
     }
-    const inputExt = path.extname(new URL(imageUrl).pathname) || ".jpg";
+    let inputExt = ".jpg";
+    try {
+      inputExt = path.extname(new URL(imageUrl).pathname) || ".jpg";
+    } catch (e) {
+      throw new Error(`Invalid image URL: "${imageUrl}". Please verify the parent image source contains a valid URL.`);
+    }
     const inputPath = path.join(tempDir, `input_${Date.now()}${inputExt}`);
     const outputPath = path.join(tempDir, `output_${Date.now()}${inputExt}`);
 
@@ -301,6 +306,8 @@ export const runWorkflow = task({
     // Helper to check if a node is selected in target scope
     const isNodeInScope = (nodeId: string): boolean => {
       if (scope === "FULL") return true;
+      const node = nodes.find((n) => n.id === nodeId);
+      if (node?.type === "requestInputs") return true; // Request Inputs always runs to resolve execution parameters
       if (!targetNodeIds) return false;
       return targetNodeIds.includes(nodeId);
     };
@@ -351,11 +358,11 @@ export const runWorkflow = task({
         const startTime = Date.now();
 
         if (!shouldRun) {
-          // If node is skipped, we preserve it as successful with cached or dummy values
+          // If node is skipped, we preserve it as IDLE to avoid rendering a success checkmark on the canvas
           console.log(`Node ${nodeId} is out of execution scope. Skipping execution.`);
-          nodeStatuses[nodeId] = "SUCCESS";
+          nodeStatuses[nodeId] = "IDLE";
           nodeResults[nodeId] = {
-            status: "SUCCESS",
+            status: "IDLE",
             inputs: resolvedInputs,
             outputs: node.type === "cropImage" ? { url: "" } : { text: "Skipped" },
             duration: 0,
