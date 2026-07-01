@@ -217,7 +217,7 @@ export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
                                       <ExternalLink className="h-2.5 w-2.5 shrink-0" />
                                     </a>
                                   ) : (
-                                    <span className="break-words line-clamp-3 select-all w-full leading-normal">
+                                    <span className="break-words whitespace-pre-wrap select-all w-full leading-normal">
                                       {outputDisplay}
                                     </span>
                                   )}
