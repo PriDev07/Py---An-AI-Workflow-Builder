@@ -4,6 +4,14 @@
 
 ---
 
+## 🔗 Project Links
+
+*   **Live Deployed Application**: [py-tau-gules.vercel.app](https://py-tau-gules.vercel.app/)
+*   **Demo Video**: [Google Drive Video](https://drive.google.com/file/d/1MHKXYJfMLfC36nxe9e13gidMdFiLayrr/view?usp=sharing)
+*   **GitHub Repository**: [GitHub Source Code](https://github.com/PriDev07/Py---An-AI-Workflow-Builder)
+
+---
+
 ## 🚀 Key Features
 
 *   **Interactive Visual Canvas**: Built with `@xyflow/react` (React Flow v12) featuring a custom dot grid, panning, zoom controllers, fit-view support, and custom-styled connection handles.
