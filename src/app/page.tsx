@@ -178,13 +178,6 @@ export default function DashboardPage() {
               <Layers className="h-4 w-4" />
               <span>Workflows</span>
             </button>
-            <button
-              onClick={() => alert("History list is scoped directly inside the workflow builder sidebar!")}
-              className="flex items-center gap-3 w-full px-3 py-2 text-zinc-500 hover:text-zinc-300 font-medium text-xs rounded-lg transition-all text-left hover:bg-zinc-900/30"
-            >
-              <Calendar className="h-4 w-4" />
-              <span>Global History</span>
-            </button>
           </nav>
         </div>
 

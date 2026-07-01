@@ -504,19 +504,20 @@ export default function WorkflowBuilderPage() {
       try {
         const parsed = JSON.parse(event.target?.result as string);
         if (parsed.nodes && Array.isArray(parsed.nodes)) {
-          // Auto-convert older model values to the confirmed available gemini-3.1-pro-preview
+          // Only fall back if the model is not in our list of supported options
+          const supportedModels = [
+            "gemini-2.5-flash",
+            "gemini-3.1-pro-preview",
+            "gemini-2.5-pro",
+            "gemini-2.0-flash",
+          ];
           const sanitizedNodes = parsed.nodes.map((node: any) => {
             if (node.type === "gemini" && node.data) {
               const currentModel = node.data.model;
-              if (
-                !currentModel ||
-                currentModel.includes("gemini-1.5") ||
-                currentModel.includes("gemini-2.0") ||
-                currentModel.includes("gemini-2.5")
-              ) {
+              if (!supportedModels.includes(currentModel)) {
                 node.data = {
                   ...node.data,
-                  model: "gemini-3.1-pro-preview",
+                  model: "gemini-2.5-flash",
                 };
               }
             }

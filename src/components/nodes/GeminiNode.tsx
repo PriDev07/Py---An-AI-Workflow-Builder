@@ -146,8 +146,9 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
         </div>
 
         {/* Video, Audio, File target handles */}
-        <div className="flex gap-2">
-          <div className="relative flex items-center gap-1">
+        <div className="space-y-2 pt-2 border-t border-zinc-800/40">
+          <div className="relative flex items-center justify-between">
+            <span className="text-[10px] text-zinc-500">Video (Optional)</span>
             <Handle
               type="target"
               position={Position.Left}
@@ -160,9 +161,9 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
                 border: "2px solid #18181b",
               }}
             />
-            <span className="text-[10px] text-zinc-500">Video</span>
           </div>
-          <div className="relative flex items-center gap-1">
+          <div className="relative flex items-center justify-between">
+            <span className="text-[10px] text-zinc-500">Audio (Optional)</span>
             <Handle
               type="target"
               position={Position.Left}
@@ -175,9 +176,9 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
                 border: "2px solid #18181b",
               }}
             />
-            <span className="text-[10px] text-zinc-500">Audio</span>
           </div>
-          <div className="relative flex items-center gap-1">
+          <div className="relative flex items-center justify-between">
+            <span className="text-[10px] text-zinc-500">File (Optional)</span>
             <Handle
               type="target"
               position={Position.Left}
@@ -190,7 +191,6 @@ export function GeminiNode({ id, selected }: { id: string; selected?: boolean })
                 border: "2px solid #18181b",
               }}
             />
-            <span className="text-[10px] text-zinc-500">File</span>
           </div>
         </div>
 
