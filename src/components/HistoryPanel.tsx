@@ -58,7 +58,7 @@ export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
   };
 
   return (
-    <div style={{ width: 340, borderLeft: "1px solid #e8e8e8", background: "#ffffff", display: "flex", flexDirection: "column", flexShrink: 0, userSelect: "none" }}>
+    <div style={{ width: 340, height: "100%", maxHeight: "100vh", borderLeft: "1px solid #e8e8e8", background: "#ffffff", display: "flex", flexDirection: "column", flexShrink: 0, userSelect: "none" }}>
       {/* Panel Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #ebebeb", padding: "11px 14px", background: "#fafafa" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
