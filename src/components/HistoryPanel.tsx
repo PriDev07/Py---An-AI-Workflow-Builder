@@ -58,7 +58,7 @@ export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
   };
 
   return (
-    <div style={{ width: 340, height: "100%", maxHeight: "100vh", borderLeft: "1px solid #e8e8e8", background: "#ffffff", display: "flex", flexDirection: "column", flexShrink: 0, userSelect: "none" }}>
+    <div style={{ width: 340, height: "100%", maxHeight: "100vh", minHeight: 0, overflow: "hidden", borderLeft: "1px solid #e8e8e8", background: "#ffffff", display: "flex", flexDirection: "column", flexShrink: 0, userSelect: "none" }}>
       {/* Panel Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #ebebeb", padding: "11px 14px", background: "#fafafa" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
@@ -81,7 +81,7 @@ export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
       </div>
 
       {/* History List */}
-      <div style={{ flex: 1, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ flex: 1, overflowY: "auto", minHeight: 0, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
         {historyRuns.length > 0 ? (
           historyRuns.map((run) => {
             const isExpanded = expandedRunId === run.id;
@@ -126,7 +126,7 @@ export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
 
                 {/* Expanded Node Level Details */}
                 {isExpanded && (
-                  <div style={{ borderTop: "1px solid #ebebeb", background: "#f9f9f9", padding: "12px 12px", fontSize: 11, fontFamily: "monospace", lineHeight: 1.55 }}>
+                  <div style={{ borderTop: "1px solid #ebebeb", background: "#f9f9f9", padding: "12px 12px", fontSize: 11, fontFamily: "monospace", lineHeight: 1.55, maxHeight: "320px", overflowY: "auto" }}>
                     <div style={{ fontSize: 10, color: "#a855f7", fontWeight: 700, marginBottom: 8, display: "flex", alignItems: "center", gap: 4 }}>
                       <Layers style={{ width: 12, height: 12 }} />
                       Node-Level Trace:
@@ -174,7 +174,7 @@ export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
                               )}
 
                               {outputDisplay && (
-                                <div style={{ marginTop: 4, background: "#fff", border: "1px solid #ebebeb", borderRadius: 6, padding: "5px 8px", fontSize: 10.5, color: "#444", overflow: "hidden" }}>
+                                <div style={{ marginTop: 4, background: "#fff", border: "1px solid #ebebeb", borderRadius: 6, padding: "5px 8px", fontSize: 10.5, color: "#444", maxHeight: 180, overflow: "auto" }}>
                                   {isUrl ? (
                                     <a href={outputDisplay} target="_blank" rel="noreferrer" style={{ color: "#7c3aed", wordBreak: "break-all" }}>
                                       {outputDisplay} <ExternalLink style={{ width: 10, height: 10, display: "inline" }} />
