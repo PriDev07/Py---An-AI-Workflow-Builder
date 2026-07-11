@@ -95,7 +95,6 @@ export default function CustomEdge(props: EdgeProps) {
       />
       <BaseEdge
         path={edgePath}
-        markerEnd={markerEnd}
         style={{
           ...style,
           stroke: isHovered || selected ? activeColor : baseColor,

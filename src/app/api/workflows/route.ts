@@ -47,7 +47,7 @@ export async function POST(req: Request) {
               id: "field-text-1",
               name: "text_field",
               type: "text_field",
-              value: "Product: Wireless Bluetooth Headphones. Features: Noise cancellation, 30-hour battery, foldable design.",
+              value: "",
             },
             {
               id: "field-image-1",

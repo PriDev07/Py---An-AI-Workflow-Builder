@@ -49,8 +49,8 @@ export function NodeWrapper({
 
   const isRunning = nodeStatus === "RUNNING";
   const isSuccess = nodeStatus === "SUCCESS";
-  const isFailed = nodeStatus === "FAILED";
-  const isLocked = node?.draggable === false;
+  const isFailed  = nodeStatus === "FAILED";
+  const isLocked  = node?.draggable === false;
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -59,24 +59,14 @@ export function NodeWrapper({
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const getNodeDescription = () => {
-    if (node?.type === "cropImage") {
-      return "Crop Image Node: Downloads the image connection, crops it with FFmpeg based on coordinates, and uploads the cropped file back to Transloadit.";
-    }
-    if (node?.type === "gemini") {
-      return "Gemini Node: Resolves prompt details and multimodal image inputs, calls Google Gemini, and outputs generative text results.";
-    }
-    if (node?.type === "requestInputs") {
-      return "Request Inputs Node: Captures local fields configured by the user or uploaded files.";
-    }
-    if (node?.type === "response") {
-      return "Response Node: Gathers outputs from connected terminal/Gemini/crop nodes.";
-    }
+    if (node?.type === "cropImage")    return "Crop Image Node: Downloads the connected image, crops it with FFmpeg, and uploads the cropped file to Transloadit.";
+    if (node?.type === "gemini")       return "Gemini Node: Resolves prompt details and multimodal inputs, calls Google Gemini, and outputs generative results.";
+    if (node?.type === "requestInputs") return "Request Inputs Node: Captures local fields configured by the user or uploaded files.";
+    if (node?.type === "response")     return "Response Node: Gathers outputs from connected terminal / Gemini / crop nodes.";
     return "Workflow Action Node.";
   };
 
@@ -91,148 +81,93 @@ export function NodeWrapper({
     resetNodeState(id);
   };
 
-  const getGlowColor = () => {
-    if (node?.type === "cropImage") return "59, 130, 246"; // blue
-    if (node?.type === "gemini") return "6, 182, 212"; // cyan
-    if (node?.type === "requestInputs") return "168, 85, 247"; // purple
-    if (node?.type === "response") return "16, 185, 129"; // emerald
-    return "168, 85, 247"; // default purple
-  };
-
   return (
     <div
-      style={isRunning ? { "--glow-color": getGlowColor() } as React.CSSProperties : undefined}
-      className={`relative w-80 rounded-xl bg-zinc-900/90 border text-zinc-100 shadow-2xl backdrop-blur-md transition-all duration-200 hover:border-zinc-700 select-none
-        ${isRunning ? "executing-node" : selected ? "border-purple-500 ring-1 ring-purple-500/30" : "border-zinc-800"}
-      `}
+      className={`lm-node ${isRunning ? "executing-node" : ""} ${selected ? "selected" : ""}`}
     >
-      {/* Node Header */}
-      <div className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-3 bg-zinc-950/40 rounded-t-xl">
-        <div className="flex items-center gap-2">
-          <span className="text-purple-400">{icon}</span>
-          <div className="flex items-center gap-1.5">
-            <span className="font-semibold text-sm tracking-wide text-zinc-200">{title}</span>
-            {isLocked && <span title="Locked"><Lock className="h-3 w-3 text-amber-500" /></span>}
-          </div>
+      {/* ── Node Header ── */}
+      <div className="lm-node-header">
+        {/* Left: icon + title */}
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <span style={{ color: "#a855f7", display: "flex" }}>{icon}</span>
+          <span className="lm-node-title">{title}</span>
+          {isLocked && <Lock style={{ width: 11, height: 11, color: "#f59e0b" }} />}
         </div>
 
-        <div className="flex items-center gap-2 relative" ref={menuRef}>
-          {/* Status Indicators */}
-          {isRunning && <Loader2 className="h-3.5 w-3.5 animate-spin text-purple-400" />}
-          {isSuccess && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 fill-emerald-950/20" />}
-          {isFailed && <AlertCircle className="h-3.5 w-3.5 text-rose-500 fill-rose-950/20" />}
+        {/* Right: status + controls */}
+        <div style={{ display: "flex", alignItems: "center", gap: "4px" }} ref={menuRef}>
+          {/* Status indicators */}
+          {isRunning && <Loader2 style={{ width: 13, height: 13, color: "#a855f7" }} className="animate-spin" />}
+          {isSuccess  && <CheckCircle2 style={{ width: 13, height: 13, color: "#10b981" }} />}
+          {isFailed   && <AlertCircle  style={{ width: 13, height: 13, color: "#f43f5e" }} />}
 
-          {/* Controls except Input/Response */}
           {deletable && (
             <>
-              {/* Info Button */}
+              {/* Info */}
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowInfo(!showInfo);
-                }}
-                className={`p-1 rounded text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200 transition-colors cursor-pointer ${
-                  showInfo ? "text-purple-400 bg-zinc-800" : ""
-                }`}
-                title="Node Information"
+                onClick={(e) => { e.stopPropagation(); setShowInfo(!showInfo); }}
+                className="lm-btn-icon"
+                title="Node information"
               >
-                <Info className="h-3.5 w-3.5" />
+                <Info style={{ width: 13, height: 13 }} />
               </button>
 
-              {/* Resave/Reset State Button */}
-              <button
-                onClick={handleReset}
-                className="p-1 rounded text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200 transition-colors cursor-pointer"
-                title="Reset execution logs"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
+              {/* Reset */}
+              <button onClick={handleReset} className="lm-btn-icon" title="Reset execution">
+                <RotateCcw style={{ width: 13, height: 13 }} />
               </button>
 
-              {/* Run Single Node Button */}
+              {/* Run single */}
               <button
                 onClick={handleRun}
                 disabled={isRunning || !runSingleNodeCallback}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-semibold transition-all cursor-pointer hover:scale-105 active:scale-95
-                  ${
-                    isRunning
-                      ? "bg-zinc-800 border-zinc-700 text-zinc-500 cursor-not-allowed"
-                      : "bg-emerald-950/40 border-emerald-500/20 text-emerald-400 hover:bg-emerald-950 hover:border-emerald-400"
-                  }
-                `}
-                title="Run this node only"
+                className="lm-btn-run"
+                title="Run this node"
               >
-                <Play className="h-3 w-3 fill-current" />
+                <Play style={{ width: 11, height: 11, fill: "currentColor" }} />
                 <span>Run</span>
               </button>
 
-              {/* Three Dots dropdown menu trigger */}
+              {/* Three-dot menu */}
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setMenuOpen(!menuOpen);
-                }}
-                className="p-1 rounded text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200 transition-colors cursor-pointer"
+                onClick={(e) => { e.stopPropagation(); setMenuOpen(!menuOpen); }}
+                className="lm-btn-icon"
                 title="Node menu"
               >
-                <MoreHorizontal className="h-3.5 w-3.5" />
+                <MoreHorizontal style={{ width: 14, height: 14 }} />
               </button>
 
-              {/* Dropdown Menu */}
+              {/* Dropdown */}
               {menuOpen && (
-                <div className="absolute right-0 top-7 w-48 bg-zinc-950 border border-zinc-800 rounded-lg shadow-2xl py-1 z-50 animate-in fade-in slide-in-from-top-1 duration-100">
-                  {/* Duplicate */}
+                <div
+                  className="lm-dropdown"
+                  style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", width: 180 }}
+                >
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      duplicateNode(id, false);
-                      setMenuOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-xs text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100 transition-colors text-left"
+                    className="lm-dropdown-item"
+                    onClick={(e) => { e.stopPropagation(); duplicateNode(id, false); setMenuOpen(false); }}
                   >
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>Duplicate</span>
+                    <Copy style={{ width: 13, height: 13 }} /> Duplicate
                   </button>
-
-                  {/* Duplicate with edges */}
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      duplicateNode(id, true);
-                      setMenuOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-xs text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100 transition-colors text-left"
+                    className="lm-dropdown-item"
+                    onClick={(e) => { e.stopPropagation(); duplicateNode(id, true); setMenuOpen(false); }}
                   >
-                    <Layers className="h-3.5 w-3.5" />
-                    <span>Duplicate with Edges</span>
+                    <Layers style={{ width: 13, height: 13 }} /> Duplicate with Edges
                   </button>
-
-                  {/* Lock / Unlock */}
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleLockNode(id);
-                      setMenuOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-xs text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100 transition-colors text-left"
+                    className="lm-dropdown-item"
+                    onClick={(e) => { e.stopPropagation(); toggleLockNode(id); setMenuOpen(false); }}
                   >
-                    {isLocked ? (
-                      <>
-                        <Unlock className="h-3.5 w-3.5 text-amber-500" />
-                        <span>Unlock Node</span>
-                      </>
-                    ) : (
-                      <>
-                        <Lock className="h-3.5 w-3.5 text-zinc-400" />
-                        <span>Lock Node</span>
-                      </>
-                    )}
+                    {isLocked
+                      ? <><Unlock style={{ width: 13, height: 13, color: "#f59e0b" }} /> Unlock Node</>
+                      : <><Lock   style={{ width: 13, height: 13 }} /> Lock Node</>
+                    }
                   </button>
-
-                  {/* Divider */}
-                  <div className="border-t border-zinc-900 my-1" />
-
-                  {/* Delete */}
+                  <div style={{ borderTop: "1px solid #ebebeb", margin: "4px 0" }} />
                   <button
+                    className="lm-dropdown-item danger"
+                    disabled={isLocked}
                     onClick={(e) => {
                       e.stopPropagation();
                       if (!isLocked) {
@@ -242,17 +177,8 @@ export function NodeWrapper({
                       }
                       setMenuOpen(false);
                     }}
-                    disabled={isLocked}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left transition-colors
-                      ${
-                        isLocked
-                          ? "text-zinc-650 cursor-not-allowed"
-                          : "text-rose-400 hover:bg-zinc-900 hover:text-rose-300"
-                      }
-                    `}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Delete</span>
+                    <Trash2 style={{ width: 13, height: 13 }} /> Delete
                   </button>
                 </div>
               )}
@@ -261,21 +187,30 @@ export function NodeWrapper({
         </div>
       </div>
 
-      {/* Info Popover Description */}
+      {/* Info popover */}
       {showInfo && (
-        <div className="mx-4 mt-3 p-3 bg-purple-950/20 border border-purple-500/20 rounded-lg text-xs text-purple-300 leading-relaxed animate-in fade-in duration-200">
+        <div style={{
+          margin: "10px 14px 0",
+          padding: "10px 12px",
+          background: "rgba(168,85,247,0.06)",
+          border: "1px solid rgba(168,85,247,0.2)",
+          borderRadius: 8,
+          fontSize: 11.5,
+          color: "#7c3aed",
+          lineHeight: 1.55,
+        }}>
           {getNodeDescription()}
         </div>
       )}
 
-      {/* Node Content */}
-      <div className="p-4 space-y-4">{children}</div>
+      {/* Body */}
+      <div className="lm-node-body">{children}</div>
 
-      {/* Node Footer Duration (if run complete) */}
+      {/* Footer */}
       {nodeResult?.duration !== undefined && (
-        <div className="border-t border-zinc-800/40 bg-zinc-950/10 px-4 py-1.5 rounded-b-xl flex justify-between text-[10px] text-zinc-500">
-          <span>Execution time:</span>
-          <span className="font-mono text-zinc-400">{nodeResult.duration.toFixed(2)}s</span>
+        <div className="lm-node-footer">
+          <span>Execution time</span>
+          <span style={{ fontFamily: "monospace", color: "#555" }}>{nodeResult.duration.toFixed(2)}s</span>
         </div>
       )}
     </div>

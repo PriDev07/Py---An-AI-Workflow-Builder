@@ -57,9 +57,9 @@ export function ResponseNode({ id, selected }: { id: string; selected?: boolean 
     <NodeWrapper id={id} selected={selected} title="Response" icon={<ArrowRightLeft className="h-4 w-4" />} deletable={false}>
       <div className="space-y-3.5 text-xs">
         {/* Connection Handle */}
-        <div className="relative flex items-center justify-between py-1 border-b border-zinc-800/40">
-          <span className="text-zinc-400 font-medium">Result Converge</span>
-          <span className={`text-[10px] ${isConnected ? "text-purple-400 font-semibold" : "text-zinc-600"}`}>
+        <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid #ebebeb", marginBottom: 2 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "#555" }}>Result Converge</span>
+          <span style={{ fontSize: 10, color: isConnected ? "#a855f7" : "#bbb", fontWeight: 600 }}>
             {isConnected ? "Wired" : "Connect handle"}
           </span>
           <Handle
@@ -67,17 +67,18 @@ export function ResponseNode({ id, selected }: { id: string; selected?: boolean 
             position={Position.Left}
             id="result"
             style={{
-              left: "-28px",
-              width: "8px",
-              height: "8px",
+              left: "-8px",
+              width: 12,
+              height: 12,
               background: "#a855f7",
-              border: "2px solid #18181b",
+              border: "3px solid #ffffff",
+              boxShadow: "0 0 0 1.5px rgba(0,0,0,0.15)",
             }}
           />
         </div>
 
         {/* Display Converged Results */}
-        <div className="space-y-3">
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {results.length > 0 ? (
             results.map((res: any, idx: number) => {
               const isImageUrl =
@@ -86,49 +87,40 @@ export function ResponseNode({ id, selected }: { id: string; selected?: boolean 
                 (res.includes(".png") || res.includes(".jpg") || res.includes(".jpeg") || res.includes(".webp") || res.includes("transloadit"));
 
               return (
-                <div key={idx} className="rounded-lg border border-zinc-800/80 bg-zinc-950 p-2.5 space-y-1.5 shadow-inner">
-                  <div className="flex items-center justify-between text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                    <div className="flex items-center gap-1.5">
-                      {isImageUrl ? (
-                        <>
-                          <ImageIcon className="h-3 w-3 text-purple-400" />
-                          <span>Media Output #{idx + 1}</span>
-                        </>
-                      ) : (
-                        <>
-                          <FileText className="h-3 w-3 text-cyan-400" />
-                          <span>Text Output #{idx + 1}</span>
-                        </>
-                      )}
+                <div key={idx} style={{ border: "1px solid #e5e5e5", borderRadius: 10, background: "#f9f9f9", padding: "10px 12px" }}>
+                  {/* Result header */}
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10.5, fontWeight: 700, color: "#888", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                      {isImageUrl
+                        ? <><ImageIcon style={{ width: 11, height: 11, color: "#a855f7" }} /><span>Media #{idx + 1}</span></>
+                        : <><FileText  style={{ width: 11, height: 11, color: "#06b6d4" }} /><span>Text #{idx + 1}</span></>}
                     </div>
-                    <div className="flex items-center gap-2 text-zinc-500">
+                    <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                       <button
                         onClick={() => handleCopy(String(res))}
-                        className="hover:text-zinc-200 transition-colors p-0.5 rounded hover:bg-zinc-800 cursor-pointer"
+                        className="lm-btn-icon"
                         title="Copy to clipboard"
+                        style={{ padding: 4 }}
                       >
-                        <Copy className="h-3 w-3" />
+                        <Copy style={{ width: 12, height: 12 }} />
                       </button>
                       <button
                         onClick={() => handleDownload(String(res), isImageUrl, idx + 1)}
-                        className="hover:text-zinc-200 transition-colors p-0.5 rounded hover:bg-zinc-800 cursor-pointer"
-                        title="Download file"
+                        className="lm-btn-icon"
+                        title="Download"
+                        style={{ padding: 4 }}
                       >
-                        <Download className="h-3 w-3" />
+                        <Download style={{ width: 12, height: 12 }} />
                       </button>
                     </div>
                   </div>
                   {isImageUrl ? (
-                    <div className="rounded overflow-hidden border border-zinc-850 aspect-video">
+                    <div style={{ borderRadius: 7, overflow: "hidden", border: "1px solid #e5e5e5", aspectRatio: "16/9" }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={res}
-                        alt={`Output image ${idx}`}
-                        className="w-full h-full object-cover"
-                      />
+                      <img src={res} alt={`Output image ${idx}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     </div>
                   ) : (
-                    <div className="nowheel nodrag font-mono text-[10px] text-zinc-300 select-all max-h-32 overflow-y-auto leading-relaxed">
+                    <div className="nowheel nodrag" style={{ fontFamily: "monospace", fontSize: 11, color: "#333", maxHeight: 120, overflowY: "auto", lineHeight: 1.55, userSelect: "all", background: "#fff", border: "1px solid #ebebeb", borderRadius: 6, padding: "6px 8px" }}>
                       {String(res)}
                     </div>
                   )}
@@ -136,8 +128,8 @@ export function ResponseNode({ id, selected }: { id: string; selected?: boolean 
               );
             })
           ) : (
-            <div className="text-center py-6 text-zinc-600 italic select-none">
-              No outputs collected. Run the workflow to inspect final results here.
+            <div style={{ textAlign: "center", padding: "20px 0", color: "#bbb", fontSize: 11.5, fontStyle: "italic" }}>
+              No outputs yet. Run the workflow to see results here.
             </div>
           )}
         </div>

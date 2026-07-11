@@ -15,8 +15,8 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="en" className="h-full bg-zinc-950 text-zinc-50 antialiased dark">
-        <body className="min-h-full flex flex-col selection:bg-purple-600 selection:text-white">
+      <html lang="en" className="h-full bg-white text-zinc-900 antialiased">
+        <body className="min-h-full flex flex-col selection:bg-purple-600 selection:text-white" style={{ background: "#f5f5f5", color: "#111" }}>
           <Attribution />
           {children}
         </body>

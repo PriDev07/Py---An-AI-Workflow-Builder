@@ -22,35 +22,35 @@ export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
     switch (status) {
       case "SUCCESS":
         return (
-          <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-            <CheckCircle2 className="h-3 w-3" />
-            <span>Success</span>
+          <span className="lm-badge lm-badge-green" style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+            <CheckCircle2 style={{ width: 10, height: 10 }} />
+            Success
           </span>
         );
       case "FAILED":
         return (
-          <span className="flex items-center gap-1 text-[10px] font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded-full">
-            <XCircle className="h-3 w-3" />
-            <span>Failed</span>
+          <span className="lm-badge lm-badge-red" style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+            <XCircle style={{ width: 10, height: 10 }} />
+            Failed
           </span>
         );
       case "PARTIAL":
         return (
-          <span className="flex items-center gap-1 text-[10px] font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">
-            <AlertTriangle className="h-3 w-3" />
-            <span>Partial</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 8px", borderRadius: 99, fontSize: 10, fontWeight: 700, background: "#fffbeb", color: "#d97706", border: "1px solid rgba(245,158,11,0.25)" }}>
+            <AlertTriangle style={{ width: 10, height: 10 }} />
+            Partial
           </span>
         );
       case "RUNNING":
         return (
-          <span className="flex items-center gap-1 text-[10px] font-semibold text-purple-400 bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 rounded-full animate-pulse">
-            <Clock className="h-3 w-3 animate-spin" />
-            <span>Running</span>
+          <span className="lm-badge lm-badge-purple" style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+            <Clock style={{ width: 10, height: 10 }} className="animate-spin" />
+            Running
           </span>
         );
       default:
         return (
-          <span className="text-[10px] text-zinc-500 bg-zinc-950 px-2 py-0.5 rounded-full">
+          <span style={{ fontSize: 10, color: "#aaa", background: "#f5f5f5", padding: "2px 8px", borderRadius: 99 }}>
             {status}
           </span>
         );
@@ -58,166 +58,129 @@ export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
   };
 
   return (
-    <div className="w-96 border-l border-zinc-800 bg-zinc-900/80 backdrop-blur-md flex flex-col select-none">
+    <div style={{ width: 340, borderLeft: "1px solid #e8e8e8", background: "#ffffff", display: "flex", flexDirection: "column", flexShrink: 0, userSelect: "none" }}>
       {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3 bg-zinc-950/20">
-        <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-purple-400" />
-          <span className="font-semibold text-sm tracking-wide text-zinc-200">
-            Execution History
-          </span>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #ebebeb", padding: "11px 14px", background: "#fafafa" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+          <History style={{ width: 14, height: 14, color: "#a855f7" }} />
+          <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#444" }}>Execution History</span>
         </div>
         {onClose ? (
           <button
             onClick={onClose}
-            className="px-3 py-1 font-semibold text-xs text-zinc-300 hover:text-zinc-100 bg-zinc-850 hover:bg-zinc-800 border border-zinc-800 rounded-lg cursor-pointer transition-all hover:scale-105 active:scale-95"
+            className="lm-btn-ghost"
+            style={{ fontSize: 11, padding: "4px 10px" }}
           >
             Close
           </button>
         ) : (
-          <span className="text-[10px] font-mono text-zinc-500 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-850">
+          <span style={{ fontSize: 10.5, fontFamily: "monospace", color: "#555", background: "#f5f5f5", border: "1px solid #ebebeb", borderRadius: 6, padding: "2px 8px" }}>
             {historyRuns.length} runs
           </span>
         )}
       </div>
 
       {/* History List */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div style={{ flex: 1, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
         {historyRuns.length > 0 ? (
           historyRuns.map((run) => {
             const isExpanded = expandedRunId === run.id;
             const formattedDate = new Date(run.startedAt).toLocaleString("en-US", {
-              month: "short",
-              day: "numeric",
-              hour: "numeric",
-              minute: "2-digit",
-              hour12: true,
+              month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true,
             });
-
-            // Extract nodeResults mapping
             const results = (run.nodeResults as Record<string, any>) || {};
 
             return (
               <div
                 key={run.id}
-                className={`rounded-xl border bg-zinc-950/40 transition-all duration-200 overflow-hidden
-                  ${isExpanded ? "border-zinc-700 bg-zinc-950/70" : "border-zinc-850 hover:border-zinc-800"}
-                `}
+                style={{ border: `1px solid ${isExpanded ? "#d0d0d0" : "#ebebeb"}`, borderRadius: 10, background: isExpanded ? "#f9f9f9" : "#fff", overflow: "hidden", transition: "all 0.15s" }}
               >
                 {/* Run Summary Row */}
                 <button
                   onClick={() => toggleExpand(run.id)}
-                  className="flex items-center justify-between w-full p-3.5 text-left transition-colors hover:bg-zinc-900/40"
+                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", padding: "10px 12px", textAlign: "left", background: "transparent", border: "none", cursor: "pointer" }}
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-xs text-zinc-200">Run #{run.id.slice(0, 5)}</span>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>
+                      <span style={{ fontWeight: 700, fontSize: 12, color: "#333" }}>Run #{run.id.slice(0, 5)}</span>
                       {getStatusBadge(run.status)}
                     </div>
-                    <div className="flex items-center gap-3 text-[10px] text-zinc-500 font-medium">
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 10.5, color: "#666" }}>
                       <span>{formattedDate}</span>
                       {run.duration && (
-                        <span className="flex items-center gap-0.5">
-                          <Clock className="h-2.5 w-2.5" />
+                        <span style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                          <Clock style={{ width: 10, height: 10 }} />
                           {run.duration.toFixed(1)}s
                         </span>
                       )}
-                      <span className="flex items-center gap-0.5 uppercase tracking-wide text-[9px] text-zinc-500">
-                        <Layers className="h-2.5 w-2.5 text-purple-500" />
+                      <span style={{ display: "flex", alignItems: "center", gap: 3, textTransform: "uppercase", letterSpacing: "0.04em", fontSize: 9.5 }}>
+                        <Layers style={{ width: 10, height: 10, color: "#a855f7" }} />
                         {run.scope}
                       </span>
                     </div>
                   </div>
-                  {isExpanded ? (
-                    <ChevronDown className="h-4 w-4 text-zinc-500" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4 text-zinc-500" />
-                  )}
+                  {isExpanded
+                    ? <ChevronDown style={{ width: 14, height: 14, color: "#666" }} />
+                    : <ChevronRight style={{ width: 14, height: 14, color: "#666" }} />}
                 </button>
 
                 {/* Expanded Node Level Details */}
                 {isExpanded && (
-                  <div className="border-t border-zinc-850 bg-zinc-950/80 p-3.5 space-y-2 text-[11px] font-mono leading-relaxed">
-                    <div className="text-[10px] text-purple-400 font-semibold mb-2 flex items-center gap-1 select-none">
-                      <Layers className="h-3.5 w-3.5" />
-                      <span>Node-Level Trace:</span>
+                  <div style={{ borderTop: "1px solid #ebebeb", background: "#f9f9f9", padding: "12px 12px", fontSize: 11, fontFamily: "monospace", lineHeight: 1.55 }}>
+                    <div style={{ fontSize: 10, color: "#a855f7", fontWeight: 700, marginBottom: 8, display: "flex", alignItems: "center", gap: 4 }}>
+                      <Layers style={{ width: 12, height: 12 }} />
+                      Node-Level Trace:
                     </div>
 
                     {Object.keys(results).length > 0 ? (
-                      <div className="space-y-3.5">
+                      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                         {Object.entries(results).map(([nodeId, res]: [string, any]) => {
                           const statusColor =
-                            res.status === "SUCCESS"
-                              ? "text-emerald-500"
-                              : res.status === "FAILED"
-                              ? "text-rose-500"
-                              : "text-amber-500 animate-pulse";
+                            res.status === "SUCCESS" ? "#10b981"
+                            : res.status === "FAILED" ? "#f43f5e"
+                            : "#f59e0b";
 
                           const statusIcon =
-                            res.status === "SUCCESS"
-                              ? "✅"
-                              : res.status === "FAILED"
-                              ? "❌"
-                              : "⏳";
+                            res.status === "SUCCESS" ? "✅"
+                            : res.status === "FAILED" ? "❌"
+                            : "⏳";
 
-                          // Format output display string/media
                           let outputDisplay = "";
                           let isUrl = false;
 
                           if (res.outputs) {
-                            if (res.outputs.text) {
-                              outputDisplay = res.outputs.text;
-                            } else if (res.outputs.url) {
-                              outputDisplay = res.outputs.url;
-                              isUrl = true;
-                            } else if (res.outputs.result) {
-                              outputDisplay = JSON.stringify(res.outputs.result);
-                            } else {
-                              outputDisplay = JSON.stringify(res.outputs);
-                            }
+                            if (res.outputs.text)        { outputDisplay = res.outputs.text; }
+                            else if (res.outputs.url)    { outputDisplay = res.outputs.url; isUrl = true; }
+                            else if (res.outputs.result) { outputDisplay = JSON.stringify(res.outputs.result); }
+                            else                         { outputDisplay = JSON.stringify(res.outputs); }
                           } else if (res.error) {
                             outputDisplay = typeof res.error === "object" && res.error !== null
                               ? (res.error.message || JSON.stringify(res.error))
                               : String(res.error);
                           }
 
-                          const getNodeLabel = (nId: string): string => {
-                            return nId;
-                          };
-
                           return (
-                            <div key={nodeId} className="pl-3 border-l-2 border-zinc-800 space-y-1">
-                              {/* Node header */}
-                              <div className="flex items-center justify-between font-semibold">
-                                <span className="text-zinc-300 text-xs font-semibold">{getNodeLabel(nodeId)}</span>
-                                <span className={`text-[10px] ${statusColor}`}>
-                                  {statusIcon} {res.duration !== undefined ? `${res.duration.toFixed(1)}s` : ""}
-                                </span>
+                            <div key={nodeId} style={{ paddingLeft: 10, borderLeft: "2px solid #e0e0e0" }}>
+                              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 3 }}>
+                                <span style={{ fontWeight: 700, fontSize: 11, color: "#333" }}>{nodeId}</span>
+                                <span style={{ fontSize: 10, color: statusColor }}>{statusIcon} {res.duration !== undefined ? `${res.duration.toFixed(1)}s` : ""}</span>
                               </div>
 
-                              {/* Node inputs list */}
                               {res.inputs && Object.keys(res.inputs).length > 0 && (
-                                <div className="text-[10px] text-zinc-500">
-                                  <span className="font-semibold text-zinc-600">Inputs: </span>
+                                <div style={{ fontSize: 10, color: "#666", marginBottom: 3 }}>
+                                  <span style={{ fontWeight: 700, color: "#555" }}>Inputs: </span>
                                   {Object.keys(res.inputs).join(", ")}
                                 </div>
                               )}
 
-                              {/* Output link or box */}
                               {outputDisplay && (
-                                <div className="mt-1 bg-zinc-900 border border-zinc-850 p-2 rounded max-w-full overflow-hidden text-zinc-400 text-[10px] flex items-start gap-1 justify-between">
+                                <div style={{ marginTop: 4, background: "#fff", border: "1px solid #ebebeb", borderRadius: 6, padding: "5px 8px", fontSize: 10.5, color: "#444", overflow: "hidden" }}>
                                   {isUrl ? (
-                                    <a
-                                      href={outputDisplay}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="text-purple-400 hover:underline flex items-center gap-1 break-all pr-1 pr-4"
-                                    >
-                                      <span>{outputDisplay}</span>
-                                      <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                                    <a href={outputDisplay} target="_blank" rel="noreferrer" style={{ color: "#7c3aed", wordBreak: "break-all" }}>
+                                      {outputDisplay} <ExternalLink style={{ width: 10, height: 10, display: "inline" }} />
                                     </a>
                                   ) : (
-                                    <span className="break-words whitespace-pre-wrap select-all w-full leading-normal">
+                                    <span style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", userSelect: "all", display: "block" }}>
                                       {outputDisplay}
                                     </span>
                                   )}
@@ -228,8 +191,8 @@ export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
                         })}
                       </div>
                     ) : (
-                      <div className="text-center py-2 text-zinc-600 italic select-none">
-                        No node executions trace found for this run.
+                      <div style={{ textAlign: "center", padding: "10px 0", color: "#666", fontStyle: "italic" }}>
+                        No node trace found for this run.
                       </div>
                     )}
                   </div>
@@ -238,11 +201,11 @@ export function HistoryPanel({ workflowId, onClose }: HistoryPanelProps) {
             );
           })
         ) : (
-          <div className="text-center py-20 text-zinc-600 italic select-none flex flex-col items-center">
-            <History className="h-6 w-6 text-zinc-700 mb-2 stroke-[1.5]" />
-            <span className="text-xs font-semibold">No run history yet</span>
-            <p className="text-[10px] text-zinc-700 mt-1 max-w-[200px]">
-              Execute the workflow to see execution times, traces, and intermediate node statuses.
+          <div style={{ textAlign: "center", padding: "60px 20px", display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <History style={{ width: 24, height: 24, color: "#aaa", strokeWidth: 1.5, marginBottom: 8 }} />
+            <span style={{ fontSize: 12.5, fontWeight: 600, color: "#222" }}>No run history yet</span>
+            <p style={{ fontSize: 11, color: "#555", marginTop: 5, maxWidth: 200, textAlign: "center", lineHeight: 1.55 }}>
+              Execute the workflow to see execution times, traces, and node statuses.
             </p>
           </div>
         )}

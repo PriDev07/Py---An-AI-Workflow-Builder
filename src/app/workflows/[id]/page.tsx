@@ -10,6 +10,9 @@ import {
   Background,
   BackgroundVariant,
   Panel,
+  useStore,
+  useReactFlow,
+  ReactFlowProvider,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
@@ -40,6 +43,19 @@ import {
   Check,
   History,
   PanelLeftOpen,
+  Map,
+  X,
+  Minimize2,
+  Clock,
+  Folder,
+  File,
+  ChevronLeft,
+  Command,
+  ZoomIn,
+  ZoomOut,
+  Maximize,
+  LayoutGrid,
+  Move,
 } from "lucide-react";
 
 // Register Custom Nodes
@@ -102,10 +118,15 @@ function RealtimeSync({ triggerRunId, publicAccessToken, runId, onFinished }: Re
 // -------------------------------------------------------------
 // Main Workflow Page Component
 // -------------------------------------------------------------
-export default function WorkflowBuilderPage() {
+function WorkflowBuilderInner() {
   const { id } = useParams() as { id: string };
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+
+  // React Flow hooks
+  const reactFlowInstance = useReactFlow();
+  const zoom = useStore((store) => store.transform[2]);
+  const zoomPercentage = Math.round(zoom * 100);
 
   // Zustand state
   const nodes = useWorkflowStore((state) => state.nodes);
@@ -138,6 +159,13 @@ export default function WorkflowBuilderPage() {
   const [hasLoaded, setHasLoaded] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "idle">("idle");
   const [historyOpen, setHistoryOpen] = useState(true);
+  const [showMiniMap, setShowMiniMap] = useState(true);
+  const [isCloseHovered, setIsCloseHovered] = useState(false);
+  const [isMinimapHovered, setIsMinimapHovered] = useState(false);
+  const [folderMenuOpen, setFolderMenuOpen] = useState(false);
+  const [controlsOpen, setControlsOpen] = useState(false);
+  const [showGrid, setShowGrid] = useState(true);
+  const [isPanMode, setIsPanMode] = useState(true);
 
   // Trigger.dev Realtime credentials
   const [runCredentials, setRunCredentials] = useState<{
@@ -782,7 +810,7 @@ export default function WorkflowBuilderPage() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-zinc-950 text-zinc-100 overflow-hidden font-sans">
+    <div style={{ display: "flex", flexDirection: "row", height: "100vh", width: "100vw", overflow: "hidden", background: "#fbfbfb", position: "relative" }}>
       {/* Realtime Subscription Hook component wrapper */}
       {runCredentials?.triggerRunId && runCredentials?.publicAccessToken && (
         <RealtimeSync
@@ -793,198 +821,36 @@ export default function WorkflowBuilderPage() {
         />
       )}
 
-      {/* Editor Header Bar */}
-      <header className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/50 backdrop-blur-md px-6 py-3.5 select-none z-10">
-        {/* Left Info */}
-        <div className="flex items-center gap-4">
-          <Link
-            href="/"
-            onClick={() => useWorkflowStore.getState().clearRunState()}
-            className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200 transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Dashboard</span>
-          </Link>
-
-          <span className="text-zinc-700 font-light">|</span>
-
-          {isEditingName ? (
-            <form onSubmit={handleRename} className="flex items-center">
-              <input
-                type="text"
-                value={workflowName}
-                onChange={(e) => setWorkflowName(e.target.value)}
-                onBlur={() => setIsEditingName(false)}
-                className="bg-zinc-950 border border-zinc-700 text-xs px-2.5 py-1 rounded text-zinc-200 focus:outline-none w-48 font-semibold"
-                autoFocus
-              />
-            </form>
-          ) : (
-            <h1
-              onDoubleClick={() => setIsEditingName(true)}
-              className="text-xs font-semibold text-zinc-200 hover:bg-zinc-800/40 px-2 py-1 rounded cursor-pointer transition-colors max-w-[200px] truncate"
-              title="Double click to rename"
-            >
-              {workflowName}
-            </h1>
-          )}
-
-          <button
-            onClick={handleLoadSampleWorkflow}
-            className="flex items-center gap-1 text-[10px] bg-purple-900/40 border border-purple-500/30 text-purple-300 font-semibold px-2.5 py-1 rounded hover:bg-purple-900/60 transition-colors"
-            title="Pre-populate Galaxy.ai sample workflow"
-          >
-            <Sparkles className="h-3 w-3" />
-            <span>Load Sample</span>
-          </button>
-        </div>
-
-        {/* Center Operations (Undo, Redo, Import, Export) */}
-        <div className="flex items-center gap-1.5">
-          {/* Undo */}
-          <button
-            onClick={undo}
-            disabled={undoStack.length === 0}
-            className={`rounded-lg p-1.5 border border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-colors
-              ${undoStack.length === 0 ? "opacity-30 cursor-not-allowed" : ""}
-            `}
-            title="Undo (Ctrl+Z)"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-
-          {/* Redo */}
-          <button
-            onClick={redo}
-            disabled={redoStack.length === 0}
-            className={`rounded-lg p-1.5 border border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-colors
-              ${redoStack.length === 0 ? "opacity-30 cursor-not-allowed" : ""}
-            `}
-            title="Redo (Ctrl+Y)"
-          >
-            <RotateCw className="h-3.5 w-3.5" />
-          </button>
-
-          <span className="text-zinc-800 font-light mx-1">|</span>
-
-          {/* Export Schema */}
-          <button
-            onClick={handleExportJSON}
-            className="rounded-lg px-2.5 py-1.5 border border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-all flex items-center gap-1.5 text-[10px] font-semibold"
-            title="Export workflow schema"
-          >
-            <Download className="h-3.5 w-3.5 text-zinc-500" />
-            <span>Export</span>
-          </button>
-
-          {/* Import Schema */}
-          <label
-            className="rounded-lg px-2.5 py-1.5 border border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-all flex items-center gap-1.5 text-[10px] font-semibold cursor-pointer"
-            title="Import workflow schema"
-          >
-            <Upload className="h-3.5 w-3.5 text-zinc-500" />
-            <span>Import</span>
-            <input type="file" accept=".json" onChange={handleImportJSON} className="hidden" />
-          </label>
-        </div>
-
-        {/* Right Operations */}
-        <div className="flex items-center gap-4">
-          {nodes.filter((n) => n.selected).length > 0 && (
-            <button
-              onClick={handleRunSelectedNodes}
-              disabled={isRunning}
-              className={`flex items-center gap-2 px-3 py-1.5 font-semibold text-xs rounded-lg transition-all shadow-lg border border-purple-500/30
-                ${
-                  isRunning
-                    ? "bg-purple-900/20 text-purple-400/50 cursor-not-allowed"
-                    : "bg-zinc-800 hover:bg-zinc-700 hover:border-purple-400 text-zinc-100 shadow-zinc-950/20"
-                }
-              `}
-            >
-              <Play className="h-3.5 w-3.5 fill-current text-purple-400" />
-              <span>
-                {nodes.filter((n) => n.selected).length === 1
-                  ? "Run Selected Node"
-                  : `Run Selected Nodes (${nodes.filter((n) => n.selected).length})`}
-              </span>
-            </button>
-          )}
-
-          <button
-            onClick={handleRunWorkflow}
-            disabled={isRunning}
-            className={`flex items-center gap-2 px-4 py-1.5 font-semibold text-xs rounded-lg transition-all shadow-lg
-              ${
-                isRunning
-                  ? "bg-purple-900/60 border border-purple-500/20 text-purple-400 cursor-not-allowed"
-                  : "bg-purple-600 hover:bg-purple-500 border border-purple-500/50 hover:border-purple-400 text-white shadow-purple-600/10"
-              }
-            `}
-          >
-            {isRunning ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Running Workflow...</span>
-              </>
-            ) : (
-              <>
-                <Play className="h-3.5 w-3.5 fill-current" />
-                <span>Run Workflow</span>
-              </>
-            )}
-          </button>
-
-
-          <button
-            onClick={() => setHistoryOpen(!historyOpen)}
-            className={`p-1.5 rounded-lg border transition-all cursor-pointer hover:scale-105 active:scale-95
-              ${
-                historyOpen
-                  ? "bg-zinc-850 border-zinc-700 text-purple-400"
-                  : "bg-zinc-950/40 border-zinc-800 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
-              }
-            `}
-            title="Toggle execution history"
-          >
-            <History className="h-4 w-4" />
-          </button>
-
-          <span className="text-zinc-850">|</span>
-
-          <UserButton />
-        </div>
-      </header>
-
       {/* Workspace Area */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* Left Inspector */}
         <PropertySidebar />
 
         {/* React Flow Canvas Container */}
-        <div className="flex-1 h-full relative bg-zinc-950">
-          {/* Floating properties sidebar open toggle */}
-          {!leftSidebarOpen && (
-            <button
-              onClick={() => setLeftSidebarOpen(true)}
-              className="absolute left-4 top-4 z-40 flex items-center justify-center p-2 bg-zinc-900/90 border border-zinc-800 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 shadow-2xl transition-all duration-150 active:scale-95 cursor-pointer"
-              title="Open properties panel"
-            >
-              <PanelLeftOpen className="h-4 w-4" />
-            </button>
-          )}
+        <div className="flex-1 h-full relative" style={{ background: "#ffffff" }}>
+        {/* Floating properties sidebar open toggle */}
+        {!leftSidebarOpen && (
+          <button
+            onClick={() => setLeftSidebarOpen(true)}
+            className="lm-btn-icon"
+            style={{ position: "absolute", left: 12, top: 12, zIndex: 40, padding: 7, boxShadow: "0 2px 8px rgba(0,0,0,0.1)", background: "#fff", border: "1px solid #e8e8e8" }}
+            title="Open properties panel"
+          >
+            <PanelLeftOpen style={{ width: 15, height: 15 }} />
+          </button>
+        )}
           {/* Save Status Indicator Pill */}
           {saveStatus !== "idle" && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 px-4 py-1.5 bg-zinc-900/90 border border-zinc-800 rounded-full shadow-2xl backdrop-blur-sm animate-in fade-in slide-in-from-top-2 duration-200">
+            <div style={{ position: "absolute", top: 12, left: "50%", transform: "translateX(-50%)", zIndex: 50, display: "flex", alignItems: "center", gap: 7, padding: "5px 14px", background: "#fff", border: "1px solid #e8e8e8", borderRadius: 99, boxShadow: "0 4px 16px rgba(0,0,0,0.12)" }}>
               {saveStatus === "saving" ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-purple-400" />
-                  <span className="text-xs font-semibold text-zinc-400">Saving...</span>
+                  <Loader2 style={{ width: 13, height: 13, color: "#a855f7" }} className="animate-spin" />
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#888" }}>Saving...</span>
                 </>
               ) : (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-500 font-bold animate-in zoom-in-50 duration-200" />
-                  <span className="text-xs font-semibold text-emerald-500">Saved</span>
+                  <Check style={{ width: 13, height: 13, color: "#10b981" }} />
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#10b981" }}>Saved</span>
                 </>
               )}
             </div>
@@ -1002,32 +868,681 @@ export default function WorkflowBuilderPage() {
             maxZoom={4}
             fitView
             proOptions={{ hideAttribution: true }}
+            panOnDrag={isPanMode ? true : [1, 2]}
+            selectionOnDrag={!isPanMode}
             className="w-full h-full"
           >
-            <Background color="#52525b" gap={20} size={1.2} variant={BackgroundVariant.Dots} />
-            <Controls className="bg-zinc-900 border border-zinc-800 rounded-lg shadow-xl text-zinc-400 fill-zinc-400 [&_button]:border-zinc-800 [&_button]:bg-zinc-900 [&_button:hover]:bg-zinc-800 [&_path]:fill-zinc-300" />
-            <MiniMap
-              className="bg-zinc-900/90 border border-zinc-800 rounded-xl overflow-hidden shadow-2xl [&_.react-flow__minimap-mask]:fill-zinc-950/60"
-              nodeColor={(node) => {
-                if (node.type === "requestInputs") return "#a855f7";
-                if (node.type === "cropImage") return "#3b82f6";
-                if (node.type === "gemini") return "#06b6d4";
-                if (node.type === "response") return "#10b981";
-                return "#27272a";
-              }}
-              maskColor="rgba(9, 9, 11, 0.7)"
-            />
+            {showGrid && <Background color="#a1a1aa" gap={20} size={1.5} variant={BackgroundVariant.Dots} />}
 
-            {/* Bottom Toolbar Selector Trigger */}
-            <Panel position="bottom-center">
-              <button
-                type="button"
-                onClick={() => setPickerOpen(!pickerOpen)}
-                className="flex items-center gap-2 px-4 py-2 border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 active:bg-zinc-900 text-purple-400 font-semibold text-xs rounded-full shadow-2xl transition-all hover:scale-105"
+            {/* Collapsible Canvas controls (Bottom-Left) */}
+            <Panel position="bottom-left" style={{ margin: 0, padding: 12, overflow: "visible" }}>
+              {!controlsOpen ? (
+                /* Closed Control Square Button */
+                <button
+                  onClick={() => setControlsOpen(true)}
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid #e4e4e7",
+                    borderRadius: 16,
+                    width: 44,
+                    height: 44,
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
+                    color: "#374151",
+                    transition: "background 0.15s, color 0.15s"
+                  }}
+                  title="Expand controls"
+                >
+                  <ChevronRight style={{ width: 18, height: 18 }} />
+                </button>
+              ) : (
+                /* Open Controls Pill Bar */
+                <div
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid #e4e4e7",
+                    borderRadius: 16,
+                    height: 44,
+                    display: "flex",
+                    alignItems: "center",
+                    padding: "0 14px",
+                    gap: 12,
+                    boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
+                  }}
+                >
+                  {/* Collapse button */}
+                  <button
+                    onClick={() => setControlsOpen(false)}
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "#71717a",
+                      padding: 0
+                    }}
+                    title="Collapse controls"
+                  >
+                    <ChevronLeft style={{ width: 16, height: 16 }} />
+                  </button>
+
+                  {/* Divider */}
+                  <div style={{ width: 1, height: 16, background: "#e4e4e7" }} />
+
+                  {/* Group 1: Undo & Redo & Command */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <button
+                      onClick={undo}
+                      disabled={undoStack.length === 0}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        cursor: undoStack.length === 0 ? "not-allowed" : "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: undoStack.length === 0 ? "#d4d4d8" : "#374151",
+                        padding: 0
+                      }}
+                      title="Undo (Ctrl+Z)"
+                    >
+                      <RotateCcw style={{ width: 16, height: 16 }} />
+                    </button>
+
+                    <button
+                      onClick={redo}
+                      disabled={redoStack.length === 0}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        cursor: redoStack.length === 0 ? "not-allowed" : "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: redoStack.length === 0 ? "#d4d4d8" : "#374151",
+                        padding: 0
+                      }}
+                      title="Redo (Ctrl+Y)"
+                    >
+                      <RotateCw style={{ width: 16, height: 16 }} />
+                    </button>
+
+                    <button
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#374151",
+                        padding: 0
+                      }}
+                      title="Command shortcuts"
+                    >
+                      <Command style={{ width: 15, height: 15 }} />
+                    </button>
+                  </div>
+
+                  {/* Divider */}
+                  <div style={{ width: 1, height: 16, background: "#e4e4e7" }} />
+
+                  {/* Group 2: Zoom Out, Percentage, Zoom In */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <button
+                      onClick={() => reactFlowInstance.zoomOut()}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#374151",
+                        padding: 0
+                      }}
+                      title="Zoom Out"
+                    >
+                      <ZoomOut style={{ width: 16, height: 16 }} />
+                    </button>
+
+                    <span style={{ fontSize: 11.5, fontWeight: 600, color: "#52525b", minWidth: 32, textAlign: "center" }}>
+                      {zoomPercentage}%
+                    </span>
+
+                    <button
+                      onClick={() => reactFlowInstance.zoomIn()}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#374151",
+                        padding: 0
+                      }}
+                      title="Zoom In"
+                    >
+                      <ZoomIn style={{ width: 16, height: 16 }} />
+                    </button>
+                  </div>
+
+                  {/* Divider */}
+                  <div style={{ width: 1, height: 16, background: "#e4e4e7" }} />
+
+                  {/* Group 3: Fit View, Toggle Grid, Toggle Pan */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <button
+                      onClick={() => reactFlowInstance.fitView()}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#374151",
+                        padding: 0
+                      }}
+                      title="Fit to Screen"
+                    >
+                      <Maximize style={{ width: 15, height: 15 }} />
+                    </button>
+
+                    <button
+                      onClick={() => setShowGrid(!showGrid)}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: showGrid ? "#3b82f6" : "#71717a",
+                        padding: 0
+                      }}
+                      title="Toggle grid background"
+                    >
+                      <LayoutGrid style={{ width: 16, height: 16 }} />
+                    </button>
+
+                    <button
+                      onClick={() => setIsPanMode(!isPanMode)}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: isPanMode ? "#3b82f6" : "#71717a",
+                        padding: 0
+                      }}
+                      title="Toggle Pan Mode"
+                    >
+                      <Move style={{ width: 16, height: 16 }} />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </Panel>
+
+            {/* Floating Top-Left Panel (Workflow Name + Undo/Redo/Sample) */}
+            <Panel position="top-left" style={{ margin: 0, padding: 12, display: "flex", alignItems: "center", gap: 10, transition: "margin-left 0.2s", marginLeft: leftSidebarOpen ? 0 : 44 }}>
+              <div
+                style={{
+                  background: "#ffffff",
+                  border: "1px solid #e4e4e7",
+                  borderRadius: 9999,
+                  height: 42,
+                  display: "flex",
+                  alignItems: "center",
+                  padding: "0 16px 0 12px",
+                  gap: 12,
+                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
+                }}
               >
-                <Plus className="h-4 w-4 text-purple-400" />
-                <span>Add Node</span>
+                {/* Back button */}
+                <Link
+                  href="/"
+                  onClick={() => useWorkflowStore.getState().clearRunState()}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: 28,
+                    height: 28,
+                    borderRadius: "50%",
+                    color: "#52525b",
+                    textDecoration: "none",
+                    transition: "background 0.1s"
+                  }}
+                  onMouseEnter={e => e.currentTarget.style.background = "#f4f4f5"}
+                  onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+                >
+                  <ArrowLeft style={{ width: 16, height: 16 }} />
+                </Link>
+
+                {/* Vertical Divider */}
+                <div style={{ width: 1, height: 16, background: "#e4e4e7" }} />
+
+                {/* Workflow Name */}
+                {isEditingName ? (
+                  <form onSubmit={handleRename} style={{ display: "flex", alignItems: "center" }}>
+                    <input
+                      type="text"
+                      value={workflowName}
+                      onChange={(e) => setWorkflowName(e.target.value)}
+                      onBlur={() => setIsEditingName(false)}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: "#18181b",
+                        outline: "none",
+                        width: 160,
+                        padding: 0
+                      }}
+                      autoFocus
+                    />
+                  </form>
+                ) : (
+                  <h1
+                    onDoubleClick={() => setIsEditingName(true)}
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: "#18181b",
+                      cursor: "pointer",
+                      maxWidth: 180,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      margin: 0
+                    }}
+                    title="Double-click to rename"
+                  >
+                    {workflowName}
+                  </h1>
+                )}
+              </div>
+
+              {/* Sample loading card */}
+              <div
+                style={{
+                  background: "#ffffff",
+                  border: "1px solid #e4e4e7",
+                  borderRadius: 9999,
+                  height: 42,
+                  display: "flex",
+                  alignItems: "center",
+                  padding: "0 10px",
+                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
+                }}
+              >
+                <button
+                  onClick={handleLoadSampleWorkflow}
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    borderRadius: 9999,
+                    padding: "4px 10px",
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: "#52525b",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 5,
+                    transition: "background 0.1s"
+                  }}
+                  onMouseEnter={e => e.currentTarget.style.background = "#f4f4f5"}
+                  onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+                  title="Load sample workflow"
+                >
+                  <Sparkles style={{ width: 12, height: 12, color: "#a855f7" }} />
+                  <span>Sample</span>
+                </button>
+              </div>
+            </Panel>
+
+            {/* Floating Top-Right Panel (Run Workflow + Run Selected + History Clock + User avatar) */}
+            <Panel position="top-right" style={{ margin: 0, padding: 12, display: "flex", alignItems: "center", gap: 10 }}>
+              {nodes.filter((n) => n.selected).length > 0 && (
+                <button
+                  onClick={handleRunSelectedNodes}
+                  disabled={isRunning}
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid #e4e4e7",
+                    borderRadius: 9999,
+                    padding: "0 14px",
+                    height: 40,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: "#a855f7",
+                    cursor: isRunning ? "not-allowed" : "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    opacity: isRunning ? 0.6 : 1,
+                    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
+                  }}
+                >
+                  <Play style={{ width: 13, height: 13, fill: "#a855f7", color: "#a855f7" }} />
+                  <span>Run Selected</span>
+                </button>
+              )}
+
+              <button
+                onClick={handleRunWorkflow}
+                disabled={isRunning}
+                style={{
+                  background: isRunning ? "#e4e4e7" : "#3b82f6",
+                  color: isRunning ? "#71717a" : "#ffffff",
+                  border: "none",
+                  borderRadius: 12,
+                  padding: "0 18px",
+                  height: 40,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: isRunning ? "not-allowed" : "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                  boxShadow: "0 4px 12px rgba(59,130,246,0.25)",
+                  transition: "background 0.15s, transform 0.1s"
+                }}
+              >
+                {isRunning ? (
+                  <>
+                    <Loader2 style={{ width: 14, height: 14 }} className="animate-spin" />
+                    <span>Running...</span>
+                  </>
+                ) : (
+                  <>
+                    <Play style={{ width: 14, height: 14, fill: "currentColor" }} />
+                    <span>Run</span>
+                  </>
+                )}
               </button>
+
+              {/* History open/toggle button */}
+              <button
+                onClick={() => setHistoryOpen(!historyOpen)}
+                style={{
+                  background: "#ffffff",
+                  color: "#18181b",
+                  border: "1px solid #e4e4e7",
+                  borderRadius: 12,
+                  width: 40,
+                  height: 40,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
+                  flexShrink: 0,
+                  transition: "transform 0.1s"
+                }}
+                title="Execution history"
+              >
+                <Clock style={{ width: 18, height: 18 }} />
+              </button>
+
+              {/* User Avatar button */}
+              <div style={{ flexShrink: 0, display: "flex", alignItems: "center" }}>
+                <UserButton />
+              </div>
+            </Panel>
+
+            <Panel position="bottom-right" style={{ margin: 0, padding: 12, display: "flex", flexDirection: "column", alignItems: "flex-end", overflow: "visible" }}>
+              {showMiniMap ? (
+                <div
+                  onMouseEnter={() => setIsMinimapHovered(true)}
+                  onMouseLeave={() => { setIsMinimapHovered(false); setIsCloseHovered(false); }}
+                  style={{ position: "relative", overflow: "visible", display: "block", borderRadius: 12, background: "#000000", border: "1px solid #27272a", boxShadow: "0 8px 32px rgba(0,0,0,0.24)", width: 200, height: 135 }}
+                >
+                  
+                  {/* Tooltip 'Hide minimap' */}
+                  {isMinimapHovered && isCloseHovered && (
+                    <div style={{
+                      position: "absolute",
+                      top: -46,
+                      right: -8,
+                      zIndex: 110,
+                      background: "#09090b",
+                      color: "#ffffff",
+                      padding: "6px 12px",
+                      borderRadius: 9999,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      boxShadow: "0 4px 14px rgba(0,0,0,0.18)",
+                      whiteSpace: "nowrap",
+                      pointerEvents: "none",
+                      fontFamily: "Inter, sans-serif"
+                    }}>
+                      Hide minimap
+                    </div>
+                  )}
+
+                  {/* Collapse button floating outside the top-right corner of the minimap - only visible on hover */}
+                  {isMinimapHovered && (
+                    <button
+                      onClick={() => { setShowMiniMap(false); setIsCloseHovered(false); setIsMinimapHovered(false); }}
+                      onMouseEnter={() => setIsCloseHovered(true)}
+                      onMouseLeave={() => setIsCloseHovered(false)}
+                      style={{
+                        position: "absolute",
+                        top: -12,
+                        right: -12,
+                        zIndex: 100,
+                        background: "#ffffff",
+                        border: "1px solid #e4e4e7",
+                        borderRadius: 8,
+                        width: 30,
+                        height: 30,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                        color: "#71717a",
+                        transition: "transform 0.1s, color 0.1s"
+                      }}
+                      title="Hide minimap"
+                    >
+                      <Minimize2 style={{ width: 14, height: 14 }} />
+                    </button>
+                  )}
+
+                  <MiniMap
+                    nodeColor={(node) => {
+                      if (node.type === "requestInputs") return "#3f3f46"; // zinc-700 / grey
+                      if (node.type === "cropImage")    return "#22c55e"; // green-500
+                      if (node.type === "gemini")       return "#3b82f6"; // blue-500
+                      if (node.type === "response")     return "#3f3f46"; // zinc-700 / grey
+                      return "#27272a";
+                    }}
+                    maskColor="rgba(255, 255, 255, 0.08)"
+                    style={{
+                      background: "#000000",
+                      margin: 0,
+                      border: "none",
+                      borderRadius: 12,
+                      width: 200,
+                      height: 135
+                    }}
+                  />
+                </div>
+              ) : (
+                <button
+                  onClick={() => setShowMiniMap(true)}
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid #e4e4e7",
+                    borderRadius: 12,
+                    width: 42,
+                    height: 42,
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                    color: "#71717a",
+                    transition: "transform 0.1s, color 0.1s"
+                  }}
+                  title="Show MiniMap"
+                >
+                  <Map style={{ width: 18, height: 18 }} />
+                </button>
+              )}
+            </Panel>
+
+            {/* Bottom Toolbar Selector (Single Card for Folder/File menu + Add Node) */}
+            <Panel position="bottom-center" style={{ margin: 0, padding: 12, overflow: "visible" }}>
+              <div
+                style={{
+                  background: "#ffffff",
+                  border: "1px solid #e4e4e7",
+                  borderRadius: 16,
+                  height: 52,
+                  display: "flex",
+                  alignItems: "center",
+                  padding: "0 22px",
+                  gap: 24,
+                  boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
+                  position: "relative"
+                }}
+              >
+                {/* File/Folder Menu Button */}
+                <div style={{ position: "relative", display: "inline-block" }}>
+                  <button
+                    type="button"
+                    onClick={() => setFolderMenuOpen(!folderMenuOpen)}
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "#374151",
+                      padding: 0,
+                      transition: "transform 0.1s, color 0.15s"
+                    }}
+                    onMouseEnter={e => e.currentTarget.style.color = "#18181b"}
+                    onMouseLeave={e => e.currentTarget.style.color = "#374151"}
+                    title="Workflow utilities"
+                  >
+                    <File style={{ width: 20, height: 20 }} />
+                  </button>
+
+                  {/* Dropdown Menu */}
+                  {folderMenuOpen && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        bottom: 60,
+                        left: -50,
+                        zIndex: 1000,
+                        background: "#ffffff",
+                        border: "1px solid #e4e4e7",
+                        borderRadius: 12,
+                        width: 140,
+                        boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
+                        padding: 6,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 4
+                      }}
+                    >
+                      <button
+                        onClick={() => { handleExportJSON(); setFolderMenuOpen(false); }}
+                        style={{
+                          background: "transparent",
+                          border: "none",
+                          borderRadius: 8,
+                          padding: "8px 12px",
+                          fontSize: 12,
+                          fontWeight: 600,
+                          color: "#52525b",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                          textAlign: "left",
+                          width: "100%",
+                          transition: "background 0.1s"
+                        }}
+                        onMouseEnter={e => e.currentTarget.style.background = "#f4f4f5"}
+                        onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+                      >
+                        <Download style={{ width: 13, height: 13 }} />
+                        <span>Export JSON</span>
+                      </button>
+
+                      <label
+                        style={{
+                          background: "transparent",
+                          border: "none",
+                          borderRadius: 8,
+                          padding: "8px 12px",
+                          fontSize: 12,
+                          fontWeight: 600,
+                          color: "#52525b",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                          width: "100%",
+                          transition: "background 0.1s"
+                        }}
+                        onMouseEnter={e => e.currentTarget.style.background = "#f4f4f5"}
+                        onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+                      >
+                        <Upload style={{ width: 13, height: 13 }} />
+                        <span>Import JSON</span>
+                        <input
+                          type="file"
+                          accept=".json"
+                          onChange={(e) => { handleImportJSON(e); setFolderMenuOpen(false); }}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                  )}
+                </div>
+
+                {/* Plus/Add Node Button */}
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(!pickerOpen)}
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#374151",
+                    padding: 0,
+                    transition: "transform 0.1s, color 0.15s"
+                  }}
+                  onMouseEnter={e => e.currentTarget.style.color = "#18181b"}
+                  onMouseLeave={e => e.currentTarget.style.color = "#374151"}
+                  title="Add node"
+                >
+                  <Plus style={{ width: 22, height: 22 }} />
+                </button>
+              </div>
             </Panel>
           </ReactFlow>
 
@@ -1041,5 +1556,13 @@ export default function WorkflowBuilderPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function WorkflowBuilderPage() {
+  return (
+    <ReactFlowProvider>
+      <WorkflowBuilderInner />
+    </ReactFlowProvider>
   );
 }

@@ -129,30 +129,32 @@ export function RequestInputsNode({ id, selected }: { id: string; selected?: boo
 
   return (
     <NodeWrapper id={id} selected={selected} title="Request Inputs" icon={<Sliders className="h-4 w-4" />} deletable={false}>
-      <div className="space-y-4">
+      <div className="space-y-3">
         {fields.map((field) => (
-          <div key={field.id} className="relative rounded-lg border border-zinc-800 bg-zinc-950/40 p-3 space-y-2">
-            {/* Field Header */}
-            <div className="flex items-center justify-between text-xs text-zinc-400">
-              <div className="flex items-center gap-1.5 font-medium">
+          <div key={field.id} className="relative rounded-xl border" style={{ border: "1px solid #e5e5e5", background: "#f9f9f9", padding: "10px 12px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: "#444" }}>
                 {field.type === "image_field" ? (
-                  <ImageIcon className="h-3 w-3 text-purple-400" />
+                  <ImageIcon style={{ width: 12, height: 12, color: "#a855f7" }} />
                 ) : (
-                  <FileText className="h-3 w-3 text-cyan-400" />
+                  <FileText style={{ width: 12, height: 12, color: "#06b6d4" }} />
                 )}
                 <input
                   type="text"
                   value={field.name}
                   onChange={(e) => handleUpdateField(field.id, { name: e.target.value })}
-                  className="nowheel nodrag bg-transparent font-medium text-zinc-300 outline-none focus:border-b border-zinc-700 w-32"
+                  style={{ background: "transparent", border: "none", outline: "none", fontWeight: 600, fontSize: 12, color: "#333", width: 120 }}
+                  className="nowheel nodrag"
                 />
               </div>
               <button
                 onClick={() => handleRemoveField(field.id)}
-                className="text-zinc-600 hover:text-rose-400 transition-colors"
+                style={{ background: "transparent", border: "none", cursor: "pointer", padding: 2, color: "#bbb" }}
+                onMouseOver={e => (e.currentTarget.style.color = "#f43f5e")}
+                onMouseOut={e  => (e.currentTarget.style.color = "#bbb")}
                 title="Remove field"
               >
-                <X className="h-3 w-3" />
+                <X style={{ width: 12, height: 12 }} />
               </button>
             </div>
 
@@ -161,24 +163,22 @@ export function RequestInputsNode({ id, selected }: { id: string; selected?: boo
               <textarea
                 value={field.value}
                 onChange={(e) => handleUpdateField(field.id, { value: e.target.value })}
-                placeholder="Enter prompt or details..."
-                className="nowheel nodrag w-full min-h-[60px] text-xs bg-zinc-900 border border-zinc-800 rounded px-2 py-1.5 text-zinc-300 focus:outline-none focus:border-zinc-700 resize-y"
+                placeholder="Enter text..."
+                className="nowheel nodrag lm-input"
+                style={{ minHeight: 64, resize: "vertical" }}
               />
             ) : (
-              <div className="space-y-2">
+              <div>
                 {field.value ? (
-                  <div className="relative group overflow-hidden rounded border border-zinc-800 bg-zinc-900 aspect-video">
+                  <div style={{ position: "relative", borderRadius: 8, overflow: "hidden", border: "1px solid #e5e5e5", aspectRatio: "16/9" }} className="group">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={field.value}
-                      alt="Uploaded input"
-                      className="w-full h-full object-cover"
-                    />
+                    <img src={field.value} alt="Uploaded input" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     <button
                       onClick={() => handleUpdateField(field.id, { value: "" })}
-                      className="absolute top-1.5 right-1.5 rounded-full bg-black/60 p-1 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                      style={{ position: "absolute", top: 6, right: 6, borderRadius: "50%", background: "rgba(0,0,0,0.55)", border: "none", padding: 4, color: "#fff", cursor: "pointer" }}
+                      className="opacity-0 group-hover:opacity-100"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X style={{ width: 13, height: 13 }} />
                     </button>
                   </div>
                 ) : (
@@ -197,18 +197,12 @@ export function RequestInputsNode({ id, selected }: { id: string; selected?: boo
                       type="button"
                       disabled={uploadingFieldId === field.id}
                       onClick={() => fileInputRefs.current[field.id]?.click()}
-                      className="flex items-center justify-center gap-2 w-full py-3 border border-dashed border-zinc-800 hover:border-zinc-700 bg-zinc-900/50 hover:bg-zinc-900 rounded-lg text-xs text-zinc-400 font-medium transition-all"
+                      style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", padding: "10px", border: "1.5px dashed #d0d0d0", borderRadius: 8, background: "#fafafa", cursor: "pointer", fontSize: 11.5, color: "#777", fontWeight: 500 }}
                     >
                       {uploadingFieldId === field.id ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-purple-400" />
-                          <span>Uploading to CDN...</span>
-                        </>
+                        <><Loader2 style={{ width: 13, height: 13, color: "#a855f7" }} className="animate-spin" /><span>Uploading...</span></>
                       ) : (
-                        <>
-                          <Upload className="h-3.5 w-3.5 text-zinc-500" />
-                          <span>Upload Image (Transloadit)</span>
-                        </>
+                        <><Upload style={{ width: 13, height: 13 }} /><span>Upload Image</span></>
                       )}
                     </button>
                   </div>
@@ -224,33 +218,34 @@ export function RequestInputsNode({ id, selected }: { id: string; selected?: boo
               style={{
                 top: "50%",
                 right: "-12px",
-                width: "8px",
-                height: "8px",
+                width: 12,
+                height: 12,
                 background: field.type === "image_field" ? "#3b82f6" : "#f97316",
-                border: "2px solid #18181b",
+                border: "3px solid #ffffff",
+                boxShadow: "0 0 0 1.5px rgba(0,0,0,0.15)",
               }}
               title={`Output: ${field.name}`}
             />
           </div>
         ))}
 
-        {/* Add Field Button */}
-        <div className="flex gap-2 pt-2">
+        {/* Add Field Buttons */}
+        <div style={{ display: "flex", gap: 8, paddingTop: 8 }}>
           <button
             type="button"
             onClick={() => handleAddField("text_field")}
-            className="flex-1 py-1.5 flex items-center justify-center gap-1 border border-zinc-800 bg-zinc-900/30 hover:bg-zinc-900 rounded text-[10px] text-zinc-400 font-medium transition-colors"
+            style={{ flex: 1, padding: "7px", display: "flex", alignItems: "center", justifyContent: "center", gap: 5, border: "1px solid #e5e5e5", borderRadius: 8, background: "#fafafa", cursor: "pointer", fontSize: 11, color: "#555", fontWeight: 600, whiteSpace: "nowrap" }}
           >
-            <Plus className="h-3 w-3 text-cyan-400" />
-            <span>+ Text Field</span>
+            <Plus style={{ width: 12, height: 12, color: "#06b6d4" }} />
+            Text Field
           </button>
           <button
             type="button"
             onClick={() => handleAddField("image_field")}
-            className="flex-1 py-1.5 flex items-center justify-center gap-1 border border-zinc-800 bg-zinc-900/30 hover:bg-zinc-900 rounded text-[10px] text-zinc-400 font-medium transition-colors"
+            style={{ flex: 1, padding: "7px", display: "flex", alignItems: "center", justifyContent: "center", gap: 5, border: "1px solid #e5e5e5", borderRadius: 8, background: "#fafafa", cursor: "pointer", fontSize: 11, color: "#555", fontWeight: 600, whiteSpace: "nowrap" }}
           >
-            <Plus className="h-3 w-3 text-purple-400" />
-            <span>+ Image Field</span>
+            <Plus style={{ width: 12, height: 12, color: "#a855f7" }} />
+            Image Field
           </button>
         </div>
       </div>

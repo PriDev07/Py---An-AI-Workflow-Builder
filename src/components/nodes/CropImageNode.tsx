@@ -48,11 +48,12 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
             position={Position.Left}
             id="input_image"
             style={{
-              left: "-28px",
-              width: "8px",
-              height: "8px",
+              left: "-8px",
+              width: 12,
+              height: 12,
               background: "#3b82f6",
-              border: "2px solid #18181b",
+              border: "3px solid #ffffff",
+              boxShadow: "0 0 0 1.5px rgba(0,0,0,0.15)",
             }}
           />
         </div>
@@ -78,11 +79,12 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
             position={Position.Left}
             id="x"
             style={{
-              left: "-28px",
-              width: "8px",
-              height: "8px",
+              left: "-8px",
+              width: 12,
+              height: 12,
               background: "#10b981",
-              border: "2px solid #18181b",
+              border: "3px solid #ffffff",
+              boxShadow: "0 0 0 1.5px rgba(0,0,0,0.15)",
             }}
           />
         </div>
@@ -107,11 +109,12 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
             position={Position.Left}
             id="y"
             style={{
-              left: "-28px",
-              width: "8px",
-              height: "8px",
+              left: "-8px",
+              width: 12,
+              height: 12,
               background: "#10b981",
-              border: "2px solid #18181b",
+              border: "3px solid #ffffff",
+              boxShadow: "0 0 0 1.5px rgba(0,0,0,0.15)",
             }}
           />
         </div>
@@ -136,11 +139,12 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
             position={Position.Left}
             id="width"
             style={{
-              left: "-28px",
-              width: "8px",
-              height: "8px",
+              left: "-8px",
+              width: 12,
+              height: 12,
               background: "#10b981",
-              border: "2px solid #18181b",
+              border: "3px solid #ffffff",
+              boxShadow: "0 0 0 1.5px rgba(0,0,0,0.15)",
             }}
           />
         </div>
@@ -165,11 +169,12 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
             position={Position.Left}
             id="height"
             style={{
-              left: "-28px",
-              width: "8px",
-              height: "8px",
+              left: "-8px",
+              width: 12,
+              height: 12,
               background: "#10b981",
-              border: "2px solid #18181b",
+              border: "3px solid #ffffff",
+              boxShadow: "0 0 0 1.5px rgba(0,0,0,0.15)",
             }}
           />
         </div>
@@ -182,11 +187,12 @@ export function CropImageNode({ id, selected }: { id: string; selected?: boolean
             position={Position.Right}
             id="output_image"
             style={{
-              right: "-28px",
-              width: "8px",
-              height: "8px",
+              right: "-8px",
+              width: 12,
+              height: 12,
               background: "#3b82f6",
-              border: "2px solid #18181b",
+              border: "3px solid #ffffff",
+              boxShadow: "0 0 0 1.5px rgba(0,0,0,0.15)",
             }}
           />
         </div>

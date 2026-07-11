@@ -4,42 +4,58 @@ import React from "react";
 import { useWorkflowStore } from "@/store/workflowStore";
 import { PanelLeftClose, Settings2, ShieldCheck, Database, Sliders } from "lucide-react";
 
+const S = {
+  sidebar: {
+    width: 290,
+    borderRight: "1px solid #e8e8e8",
+    background: "#ffffff",
+    display: "flex" as const,
+    flexDirection: "column" as const,
+    flexShrink: 0,
+    userSelect: "none" as const,
+  },
+  header: {
+    display: "flex" as const,
+    alignItems: "center" as const,
+    justifyContent: "space-between" as const,
+    borderBottom: "1px solid #ebebeb",
+    padding: "11px 14px",
+    background: "#fafafa",
+  },
+  headerLabel: { fontSize: 10.5, fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: "0.06em", color: "#444" },
+  label: { fontSize: 10.5, fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: "0.05em", color: "#555", marginBottom: 5, display: "block" as const },
+  value: { fontFamily: "monospace", fontSize: 11, background: "#f5f5f5", border: "1px solid #ebebeb", borderRadius: 6, padding: "5px 8px", color: "#111", userSelect: "all" as const },
+  row: { display: "flex" as const, justifyContent: "space-between" as const, alignItems: "center" as const, fontSize: 12, color: "#333", marginBottom: 4 },
+  mono: { fontFamily: "monospace", fontSize: 11.5, color: "#111" },
+};
+
 export function PropertySidebar() {
   const selectedNodeId = useWorkflowStore((state) => state.selectedNodeId);
-  const nodes = useWorkflowStore((state) => state.nodes);
+  const nodes         = useWorkflowStore((state) => state.nodes);
   const updateNodeData = useWorkflowStore((state) => state.updateNodeData);
   const leftSidebarOpen = useWorkflowStore((state) => state.leftSidebarOpen);
   const setLeftSidebarOpen = useWorkflowStore((state) => state.setLeftSidebarOpen);
 
   const selectedNode = nodes.find((n) => n.id === selectedNodeId);
 
-  if (!leftSidebarOpen) {
-    return null;
-  }
+  if (!leftSidebarOpen) return null;
 
   if (!selectedNode) {
     return (
-      <div className="w-80 border-r border-zinc-800 bg-zinc-900/40 backdrop-blur-md flex flex-col select-none">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5 bg-zinc-950/20">
-          <div className="flex items-center gap-2">
-            <Settings2 className="h-4 w-4 text-purple-400" />
-            <span className="font-semibold text-xs tracking-wider uppercase text-zinc-300">
-              Node Properties
-            </span>
+      <div style={S.sidebar}>
+        <div style={S.header}>
+          <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+            <Settings2 style={{ width: 14, height: 14, color: "#a855f7" }} />
+            <span style={S.headerLabel}>Properties</span>
           </div>
-          <button
-            onClick={() => setLeftSidebarOpen(false)}
-            className="rounded p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200 transition-colors"
-            title="Close panel"
-          >
-            <PanelLeftClose className="h-4 w-4" />
+          <button className="lm-btn-icon" onClick={() => setLeftSidebarOpen(false)} title="Close panel" style={{ padding: 5 }}>
+            <PanelLeftClose style={{ width: 14, height: 14 }} />
           </button>
         </div>
-        <div className="flex-1 flex flex-col justify-center items-center text-center p-4">
-          <Settings2 className="h-8 w-8 text-zinc-700 mb-2 stroke-[1.5]" />
-          <span className="text-xs font-semibold text-zinc-500">Property Inspector</span>
-          <p className="text-[10px] text-zinc-600 mt-1 max-w-[200px] leading-relaxed">
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 20 }}>
+          <Settings2 style={{ width: 28, height: 28, color: "#aaa", strokeWidth: 1.5, marginBottom: 10 }} />
+          <span style={{ fontSize: 12.5, fontWeight: 600, color: "#222" }}>Property Inspector</span>
+          <p style={{ fontSize: 11, color: "#555", marginTop: 6, maxWidth: 200, lineHeight: 1.55 }}>
             Select a node on the canvas to inspect its variables and properties.
           </p>
         </div>
@@ -51,188 +67,116 @@ export function PropertySidebar() {
     updateNodeData(selectedNode.id, { [field]: value });
   };
 
-  const data = selectedNode.data;
-  const cropX = typeof data.x === "number" ? data.x : 0;
-  const cropY = typeof data.y === "number" ? data.y : 0;
-  const cropW = typeof data.width === "number" ? data.width : 100;
-  const cropH = typeof data.height === "number" ? data.height : 100;
-  
-  const temp = typeof data.temperature === "number" ? data.temperature : 0.7;
-  const topP = typeof data.topP === "number" ? data.topP : 0.9;
+  const data  = selectedNode.data;
+  const cropX = typeof data.x         === "number" ? data.x         : 0;
+  const cropY = typeof data.y         === "number" ? data.y         : 0;
+  const cropW = typeof data.width     === "number" ? data.width     : 100;
+  const cropH = typeof data.height    === "number" ? data.height    : 100;
+  const temp  = typeof data.temperature === "number" ? data.temperature : 0.7;
+  const topP  = typeof data.topP      === "number" ? data.topP      : 0.9;
 
   return (
-    <div className="w-80 border-r border-zinc-800 bg-zinc-900/80 backdrop-blur-md flex flex-col select-none">
+    <div style={S.sidebar}>
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5 bg-zinc-950/20">
-        <div className="flex items-center gap-2">
-          <Settings2 className="h-4 w-4 text-purple-400 animate-pulse" />
-          <span className="font-semibold text-xs tracking-wider uppercase text-zinc-300">
-            Node Properties
-          </span>
+      <div style={S.header}>
+        <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+          <Settings2 style={{ width: 14, height: 14, color: "#a855f7" }} />
+          <span style={S.headerLabel}>Properties</span>
         </div>
-        <button
-          onClick={() => setLeftSidebarOpen(false)}
-          className="rounded p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200 transition-colors"
-          title="Close panel"
-        >
-          <PanelLeftClose className="h-4 w-4" />
+        <button className="lm-btn-icon" onClick={() => setLeftSidebarOpen(false)} title="Close panel" style={{ padding: 5 }}>
+          <PanelLeftClose style={{ width: 14, height: 14 }} />
         </button>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-5 text-xs">
-        {/* Node Metadata */}
-        <div className="space-y-1.5">
-          <label className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider">Node ID</label>
-          <div className="font-mono text-[10px] bg-zinc-950 border border-zinc-850 p-2 rounded text-zinc-400 select-all">
-            {selectedNode.id}
-          </div>
+      <div style={{ flex: 1, overflowY: "auto", padding: 14, display: "flex", flexDirection: "column", gap: 16 }}>
+        {/* Node ID */}
+        <div>
+          <label style={S.label}>Node ID</label>
+          <div style={S.value}>{selectedNode.id}</div>
         </div>
 
-        <div className="space-y-1.5">
-          <label className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider">Type</label>
-          <div className="flex items-center gap-1.5 font-semibold text-zinc-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-purple-500"></span>
+        {/* Type */}
+        <div>
+          <label style={S.label}>Type</label>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#111" }}>
+            <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#a855f7", display: "inline-block" }} />
             {selectedNode.type}
           </div>
         </div>
 
-        <div className="border-t border-zinc-800/80 pt-4 space-y-4">
-          {/* Node Specific Properties */}
+        <div style={{ borderTop: "1px solid #f0f0f0", paddingTop: 16, display: "flex", flexDirection: "column", gap: 16 }}>
+          {/* Request Inputs */}
           {selectedNode.type === "requestInputs" && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-1.5 text-zinc-400 font-semibold mb-1">
-                <Database className="h-3.5 w-3.5 text-purple-400" />
-                <span>Input Variables</span>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#333", marginBottom: 6 }}>
+                <Database style={{ width: 13, height: 13, color: "#a855f7" }} /> Input Variables
               </div>
-              <p className="text-[10px] text-zinc-500 leading-relaxed">
-                Add input variables directly inside the node block. Wire output handles to downstream Gemini or Crop nodes.
+              <p style={{ fontSize: 11, color: "#555", lineHeight: 1.55 }}>
+                Add input variables directly inside the node block. Wire output handles to downstream nodes.
               </p>
             </div>
           )}
 
+          {/* Crop Image */}
           {selectedNode.type === "cropImage" && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-1.5 text-zinc-400 font-semibold mb-1">
-                <Sliders className="h-3.5 w-3.5 text-purple-400" />
-                <span>Crop Coordinates</span>
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#333" }}>
+                <Sliders style={{ width: 13, height: 13, color: "#a855f7" }} /> Crop Coordinates
               </div>
-
-              {/* Range settings */}
-              <div className="space-y-3">
-                <div className="space-y-1">
-                  <div className="flex justify-between text-zinc-500">
-                    <span>X Position (%)</span>
-                    <span className="font-mono text-zinc-300">{cropX}%</span>
+              {([
+                { label: "X Position (%)", key: "x", val: cropX, accent: "#a855f7" },
+                { label: "Y Position (%)", key: "y", val: cropY, accent: "#a855f7" },
+                { label: "Width (%)",      key: "width",  val: cropW, min: 1, accent: "#a855f7" },
+                { label: "Height (%)",     key: "height", val: cropH, min: 1, accent: "#a855f7" },
+              ] as any[]).map((row) => (
+                <div key={row.key}>
+                  <div style={{ ...S.row, marginBottom: 4 }}>
+                    <span>{row.label}</span>
+                    <span style={S.mono}>{row.val}%</span>
                   </div>
                   <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={cropX}
-                    onChange={(e) => handleUpdate("x", Number(e.target.value))}
-                    className="w-full accent-purple-500 h-1 bg-zinc-800 rounded"
+                    type="range" min={row.min ?? 0} max={100} step={1} value={row.val}
+                    onChange={(e) => handleUpdate(row.key, Number(e.target.value))}
+                    style={{ width: "100%", accentColor: row.accent }}
                   />
                 </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-zinc-500">
-                    <span>Y Position (%)</span>
-                    <span className="font-mono text-zinc-300">{cropY}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={cropY}
-                    onChange={(e) => handleUpdate("y", Number(e.target.value))}
-                    className="w-full accent-purple-500 h-1 bg-zinc-800 rounded"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-zinc-500">
-                    <span>Width (%)</span>
-                    <span className="font-mono text-zinc-300">{cropW}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="100"
-                    value={cropW}
-                    onChange={(e) => handleUpdate("width", Number(e.target.value))}
-                    className="w-full accent-purple-500 h-1 bg-zinc-800 rounded"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-zinc-500">
-                    <span>Height (%)</span>
-                    <span className="font-mono text-zinc-300">{cropH}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="100"
-                    value={cropH}
-                    onChange={(e) => handleUpdate("height", Number(e.target.value))}
-                    className="w-full accent-purple-500 h-1 bg-zinc-800 rounded"
-                  />
-                </div>
-              </div>
+              ))}
             </div>
           )}
 
+          {/* Gemini */}
           {selectedNode.type === "gemini" && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-1.5 text-zinc-400 font-semibold mb-1">
-                <Sliders className="h-3.5 w-3.5 text-cyan-400" />
-                <span>Model Parameters</span>
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#333" }}>
+                <Sliders style={{ width: 13, height: 13, color: "#06b6d4" }} /> Model Parameters
               </div>
-
-              {/* Temperature setting */}
-              <div className="space-y-1">
-                <div className="flex justify-between text-zinc-500">
-                  <span>Temperature</span>
-                  <span className="font-mono text-zinc-300">{temp}</span>
+              {([
+                { label: "Temperature", key: "temperature", val: temp, min: 0, max: 2, step: 0.1, accent: "#06b6d4" },
+                { label: "Top P",       key: "topP",        val: topP, min: 0, max: 1, step: 0.05, accent: "#06b6d4" },
+              ] as any[]).map((row) => (
+                <div key={row.key}>
+                  <div style={{ ...S.row, marginBottom: 4 }}>
+                    <span>{row.label}</span>
+                    <span style={S.mono}>{row.val}</span>
+                  </div>
+                  <input
+                    type="range" min={row.min} max={row.max} step={row.step} value={row.val}
+                    onChange={(e) => handleUpdate(row.key, Number(e.target.value))}
+                    style={{ width: "100%", accentColor: row.accent }}
+                  />
                 </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="2"
-                  step="0.1"
-                  value={temp}
-                  onChange={(e) => handleUpdate("temperature", Number(e.target.value))}
-                  className="w-full accent-cyan-400 h-1 bg-zinc-800 rounded"
-                />
-              </div>
-
-              {/* Top P setting */}
-              <div className="space-y-1">
-                <div className="flex justify-between text-zinc-500">
-                  <span>Top P</span>
-                  <span className="font-mono text-zinc-300">{topP}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={topP}
-                  onChange={(e) => handleUpdate("topP", Number(e.target.value))}
-                  className="w-full accent-cyan-400 h-1 bg-zinc-800 rounded"
-                />
-              </div>
+              ))}
             </div>
           )}
 
+          {/* Response */}
           {selectedNode.type === "response" && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-1.5 text-zinc-400 font-semibold mb-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-purple-400" />
-                <span>Response Collector</span>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#333", marginBottom: 6 }}>
+                <ShieldCheck style={{ width: 13, height: 13, color: "#a855f7" }} /> Response Collector
               </div>
-              <p className="text-[10px] text-zinc-500 leading-relaxed">
+              <p style={{ fontSize: 11, color: "#555", lineHeight: 1.55 }}>
                 Wire final textual and image assets to the response collector. Results will be saved here in a list.
               </p>
             </div>

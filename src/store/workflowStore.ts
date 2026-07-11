@@ -106,6 +106,8 @@ interface WorkflowState {
   setEdges: (edges: Edge[]) => void;
   leftSidebarOpen: boolean;
   setLeftSidebarOpen: (open: boolean) => void;
+  theme: "dark" | "light";
+  setTheme: (theme: "dark" | "light") => void;
   onNodesChange: (changes: NodeChange[]) => void;
   onEdgesChange: (changes: EdgeChange[]) => void;
   onConnect: (connection: Connection) => void;
@@ -142,7 +144,7 @@ const initialNodes: Node[] = [
           id: "field-text-1",
           name: "text_field",
           type: "text_field",
-          value: "Product: Wireless Bluetooth Headphones. Features: Noise cancellation, 30-hour battery, foldable design.",
+          value: "",
         },
         {
           id: "field-image-1",
@@ -173,6 +175,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   edges: initialEdges,
   selectedNodeId: null,
   leftSidebarOpen: true,
+  theme: "light",
   undoStack: [],
   redoStack: [],
 
@@ -310,6 +313,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   },
 
   setLeftSidebarOpen: (open) => set({ leftSidebarOpen: open }),
+  setTheme: (theme) => set({ theme }),
   selectNode: (nodeId) => set((state) => ({
     selectedNodeId: nodeId,
     leftSidebarOpen: nodeId ? true : state.leftSidebarOpen,
