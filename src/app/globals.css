@@ -37,6 +37,23 @@
   --accent-amber:  #f59e0b;
   --accent-cyan:   #06b6d4;
   --accent-orange: #f97316;
+
+  /* Brand tokens (landing, auth, dashboard) */
+  --paper:       #FAFAFB;
+  --canvas:      #EEF0F3;
+  --ink:         #1A1D24;
+  --graphite:    #5B6270;
+  --line:        #E3E6EB;
+  --line-strong: #CBD0D8;
+  --violet:      #7C3AED;
+  --violet-deep: #6D28D9;
+  --violet-ink:  #2A1258;
+
+  /* Wire colors — match handle colors on the canvas */
+  --wire-image:  #3B82F6;
+  --wire-text:   #F97316;
+  --wire-number: #10B981;
+  --wire-file:   #A855F7;
 }
 
 /* Base reset */
@@ -45,7 +62,7 @@
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: "Inter", "SF Pro Display", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body), "Inter", system-ui, -apple-system, sans-serif;
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
@@ -109,17 +126,17 @@ body {
   background: #f4f4f4 !important;
 }
 
-/* React Flow MiniMap */
+/* React Flow MiniMap — light, to match the canvas */
 .react-flow__minimap {
-  background: #000000 !important;
-  border: 1px solid #27272a !important;
+  background: #ffffff !important;
+  border: 1px solid var(--border-base) !important;
   border-radius: 12px !important;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.24) !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08) !important;
+  overflow: hidden;
 }
 .react-flow__minimap svg,
 .react-flow__minimap-svg {
-  background: #000000 !important;
-  background-color: #000000 !important;
+  background: #ffffff !important;
 }
 
 /* React Flow Handle dots */
@@ -440,4 +457,17 @@ body {
   background: #fff5f5;
   color: #dc2626;
   border: 1px solid rgba(244,63,94,0.2);
+}
+
+/* ============================================================
+   ACCESSIBILITY — visible keyboard focus everywhere
+   ============================================================ */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__edge-path { animation: none; }
+  .lm-node.executing-node::after { animation: none; opacity: 1; }
 }

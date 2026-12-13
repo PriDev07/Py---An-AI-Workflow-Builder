@@ -214,7 +214,7 @@ function WorkflowBuilderInner() {
         setSaveStatus("saved");
       } catch (e) {
         console.error("Load error:", e);
-        router.push("/");
+        router.push("/dashboard");
       }
     }
     
@@ -1110,7 +1110,7 @@ function WorkflowBuilderInner() {
               >
                 {/* Back button */}
                 <Link
-                  href="/"
+                  href="/dashboard"
                   onClick={() => useWorkflowStore.getState().clearRunState()}
                   style={{
                     display: "flex",
@@ -1365,15 +1365,15 @@ function WorkflowBuilderInner() {
 
                   <MiniMap
                     nodeColor={(node) => {
-                      if (node.type === "requestInputs") return "#3f3f46"; // zinc-700 / grey
-                      if (node.type === "cropImage")    return "#22c55e"; // green-500
-                      if (node.type === "gemini")       return "#3b82f6"; // blue-500
-                      if (node.type === "response")     return "#3f3f46"; // zinc-700 / grey
-                      return "#27272a";
+                      if (node.type === "requestInputs") return "#3B82F6";
+                      if (node.type === "cropImage")    return "#10B981";
+                      if (node.type === "gemini")       return "#F97316";
+                      if (node.type === "response")     return "#7C3AED";
+                      return "#9CA3AF";
                     }}
-                    maskColor="rgba(255, 255, 255, 0.08)"
+                    maskColor="rgba(238, 240, 243, 0.7)"
                     style={{
-                      background: "#000000",
+                      background: "#ffffff",
                       margin: 0,
                       border: "none",
                       borderRadius: 12,
